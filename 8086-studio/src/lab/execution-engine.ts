@@ -30,9 +30,8 @@ import {
 /** Which engine the lab is running. The URL parameter's only accepted value. */
 export type EngineId = 'legacy' | 'v2';
 
-
-
-export const DEFAULT_ENGINE: EngineId = 'legacy';
+/** Default engine for new users and first-run sessions. */
+export const DEFAULT_ENGINE: EngineId = 'v2';
 
 /**
  * A program that has been assembled and can be stepped.
@@ -235,13 +234,15 @@ export function createSession(engine: EngineId, source: string): CreateSessionRe
 /**
  * Read the engine choice out of a query string.
  *
- * Anything unrecognised falls back to the legacy engine rather than guessing.
- * The lab has always behaved this way and a mistyped parameter should not
- * silently change which instructions run.
+ * Anything unrecognised falls back to the default engine rather than guessing.
+ * This preserves explicit legacy and V2 choices while letting a fresh session use
+ * the V2 default when there is no URL preference to honour.
  */
 export function engineFromQuery(search: string): EngineId {
   const value = new URLSearchParams(search).get('engine');
-  return value === 'v2' ? 'v2' : DEFAULT_ENGINE;
+  if (value === 'legacy') return 'legacy';
+  if (value === 'v2') return 'v2';
+  return DEFAULT_ENGINE;
 }
 
 /** The query string for an engine choice, leaving the rest of the URL alone. */

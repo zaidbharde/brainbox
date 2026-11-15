@@ -1,28 +1,25 @@
 /**
  * Which engine the lab is using, and how that is decided.
  *
- * The engine used to come from one place only: a `?engine=v2` in the URL. That
- * works when the studio is opened on its own and it is the only thing that works
- * when the studio is opened on its own, but a person arriving through BrainBox
- * has no reason to know they can edit a query string to change which instructions
- * their program is assembled by. So the choice lives here, and it is resolved from
- * three sources in a fixed order:
+ * The engine used to come from one place only: a `?engine=` in the URL. That
+ * works when the studio is opened on its own, but a person arriving through
+ * BrainBox has no reason to know they can edit a query string to change which
+ * instructions their program is assembled by. So the choice lives here, and it is
+ * resolved from three sources in a fixed order:
  *
  *   1. `?engine=` in the URL, if the parameter is present at all.
  *   2. The saved choice in `localStorage`.
- *   3. The legacy engine.
+ *   3. The default engine, which is v2 for new users without a stored or URL
+ *      preference.
  *
  * The URL is first so that a link can still decide, and so that a person who
  * arrived at `?engine=v2` sees the new engine no matter what this browser
  * remembers. A link is a stronger statement of intent than a remembered
  * preference, and a stale preference should not be able to overrule one.
  *
- * A parameter that is present but unrecognised resolves to the legacy engine
- * rather than falling through to the saved choice. That is the behaviour
- * `engineFromQuery` has always had -- a mistyped parameter must not silently
- * change which instructions run -- and keeping it means a link that says
- * `?engine=v3` behaves the same way here as it did before, rather than picking up
- * whatever the browser last saw.
+ * A parameter that is present but unrecognised falls through to the stored choice
+ * or the default rather than silently picking an engine that does not exist.
+ * Keeping that behaviour means a link that says `?engine=v3` remains safe.
  */
 
 import type { EngineId } from '@/lab/execution-engine';

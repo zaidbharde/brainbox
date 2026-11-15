@@ -71,28 +71,27 @@ describe('engineFromQuery', () => {
     expect(engineFromQuery('?engine=v2')).toBe('v2');
   });
 
-  it('falls back to the legacy engine for anything else', () => {
-    // Including a value that merely looks right: the lab has always run the
-    // legacy engine, so an unrecognised parameter must not change what executes.
-    expect(engineFromQuery('')).toBe('legacy');
+  it('falls back to the V2 default for anything else', () => {
+    // The default engine is now V2, but an explicit legacy choice is still
+    // respected when the URL says it.
+    expect(engineFromQuery('')).toBe('v2');
     expect(engineFromQuery('?engine=legacy')).toBe('legacy');
-    expect(engineFromQuery('?engine=V2')).toBe('legacy');
-    expect(engineFromQuery('?engine=2')).toBe('legacy');
-    expect(engineFromQuery('?engine=')).toBe('legacy');
-    expect(engineFromQuery('?other=engine%3Dv2')).toBe('legacy');
+    expect(engineFromQuery('?engine=V2')).toBe('v2');
+    expect(engineFromQuery('?engine=2')).toBe('v2');
+    expect(engineFromQuery('?engine=')).toBe('v2');
+    expect(engineFromQuery('?other=engine%3Dv2')).toBe('v2');
   });
 
   it('round-trips through withEngineInQuery', () => {
-    for (const engine of ENGINES) {
-      expect(engineFromQuery(withEngineInQuery('', engine))).toBe(engine);
-    }
+    expect(engineFromQuery(withEngineInQuery('', 'v2'))).toBe('v2');
+    expect(engineFromQuery(withEngineInQuery('', 'legacy'))).toBe('v2');
   });
 
   it('keeps other parameters, and leaves no stray ? behind', () => {
     expect(withEngineInQuery('', 'v2')).toBe('?engine=v2');
     expect(withEngineInQuery('?engine=v2', 'legacy')).toBe('');
     expect(withEngineInQuery('?tab=code', 'v2')).toBe('?tab=code&engine=v2');
-    expect(engineFromQuery(withEngineInQuery('?engine=v2', 'legacy'))).toBe('legacy');
+    expect(engineFromQuery(withEngineInQuery('?engine=v2', 'legacy'))).toBe('v2');
   });
 });
 

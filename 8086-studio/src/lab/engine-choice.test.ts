@@ -7,6 +7,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { createSession } from '@/lab/execution-engine';
 import {
   ENGINE_STORAGE_KEY,
   engineUrl,
@@ -63,35 +64,48 @@ describe('the engine is resolved from the URL, then the saved choice, then the d
     expect(resolveEngine('?engine=v2', savedLegacy)).toBe('v2');
   });
 
-  it('falls back to the legacy engine when nothing says otherwise', () => {
-    expect(resolveEngine('', memoryStorage())).toBe('legacy');
-    expect(resolveEngine('', null)).toBe('legacy');
-    expect(resolveEngine('')).toBe('legacy');
+  it('uses V2 by default when nothing says otherwise', () => {
+    expect(resolveEngine('', memoryStorage())).toBe('v2');
+    expect(resolveEngine('', null)).toBe('v2');
+    expect(resolveEngine('')).toBe('v2');
   });
 
-  it('falls back to the legacy engine for a value it does not recognise', () => {
-    // Not to the saved choice, and not to a guess. `?engine=v3` from a link to a
-    // build that does not exist should behave exactly as it did before this
-    // existed, which is to say run the legacy engine.
-    expect(resolveEngine('?engine=v3', memoryStorage())).toBe('legacy');
-    expect(resolveEngine('?engine=V2', memoryStorage({ [ENGINE_STORAGE_KEY]: 'v2' }))).toBe('legacy');
-    expect(resolveEngine('?engine=', memoryStorage())).toBe('legacy');
+  it('uses a saved legacy choice when the URL says nothing', () => {
+    const storage = memoryStorage({ [ENGINE_STORAGE_KEY]: 'legacy' });
+    expect(resolveEngine('', storage)).toBe('legacy');
+    expect(resolveEngine('?other=1', storage)).toBe('legacy');
+  });
+
+  it('uses V2 for an unrecognised URL value when the stored choice is missing', () => {
+    expect(resolveEngine('?engine=v3', memoryStorage())).toBe('v2');
+    expect(resolveEngine('?engine=V2', memoryStorage({ [ENGINE_STORAGE_KEY]: 'v2' }))).toBe('v2');
+    expect(resolveEngine('?engine=', memoryStorage())).toBe('v2');
   });
 
   it('ignores a saved value it does not recognise', () => {
     // The stored string is not trustworthy either: it can be left behind by an older
     // build, or typed into devtools. Neither should be able to put the lab on an
     // engine that does not exist.
-    expect(resolveEngine('', memoryStorage({ [ENGINE_STORAGE_KEY]: 'v3' }))).toBe('legacy');
-    expect(resolveEngine('', memoryStorage({ [ENGINE_STORAGE_KEY]: '' }))).toBe('legacy');
+    expect(resolveEngine('', memoryStorage({ [ENGINE_STORAGE_KEY]: 'v3' }))).toBe('v2');
+    expect(resolveEngine('', memoryStorage({ [ENGINE_STORAGE_KEY]: '' }))).toBe('v2');
+  });
+
+  it('reaches the V2 prompt path by default for the DOS input reproduction', () => {
+    const defaultEngine = resolveEngine('', memoryStorage());
+    expect(defaultEngine).toBe('v2');
+
+    const source = 'MOV AH, 01h\nINT 21h\nMOV BL, AL\nHLT\n';
+    const { session } = createSession(defaultEngine, source);
+    expect(session).not.toBeNull();
+    expect(session?.inputPrompts()).toEqual(['input']);
   });
 });
 
 describe('a browser that will not let the lab remember anything', () => {
-  it('runs on the default rather than crashing', () => {
+  it('runs on the V2 default rather than crashing', () => {
     // Site data blocked, private window, or a full quota. All of them throw on
     // `getItem` rather than returning null, and the lab has to open anyway.
-    expect(resolveEngine('', hostileStorage())).toBe('legacy');
+    expect(resolveEngine('', hostileStorage())).toBe('v2');
     expect(resolveEngine('?engine=v2', hostileStorage())).toBe('v2');
   });
 
