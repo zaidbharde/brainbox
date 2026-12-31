@@ -1,3 +1,6 @@
+import os from 'node:os';
+import path from 'node:path';
+
 import {
   cleanupWorkspace,
   createTempWorkspace,
@@ -8,8 +11,21 @@ import {
   writeWorkspaceFile,
 } from './systemRunner.js';
 
+function pythonCandidates() {
+  const homeDir = os.homedir();
+  return process.platform === 'win32'
+    ? [
+        path.join(homeDir, 'AppData', 'Local', 'Programs', 'Python', 'Python312', 'python.exe'),
+        path.join(homeDir, 'AppData', 'Local', 'Programs', 'Python', 'Python313', 'python.exe'),
+        path.join(homeDir, 'AppData', 'Local', 'Programs', 'Python', 'Python311', 'python.exe'),
+        'python3',
+        'python',
+      ]
+    : ['python3', 'python'];
+}
+
 export async function runPython({ code, stdin = '' }) {
-  const python = await pickAvailableCommand(['python3', 'python']);
+  const python = await pickAvailableCommand(pythonCandidates());
   if (!python) {
     return missingCommandResult('Python', 'Install python3 and ensure it is in PATH.');
   }
