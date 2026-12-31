@@ -44,7 +44,7 @@ export default function Landing() {
   const studioUrl = import.meta.env.VITE_X86_STUDIO_URL || 'http://localhost:5173';
   const androidBoxUrl = '/android-box/index.html';
   const linuxTerminalUrl = import.meta.env.VITE_LINUX_TERMINAL_URL || 'http://localhost:4300';
-  const backgroundVideoUrl = '/website-animation-4k.mp4';
+  const backgroundVideoUrl = '/website-animation-hd.mp4';
   const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
