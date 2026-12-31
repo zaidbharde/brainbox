@@ -13,6 +13,7 @@ const navItems = [
   { label: 'Python IDLE', to: '/python-idle' },
   { label: 'SQL Lab', to: '/sql-lab' },
   { label: 'MATLAB Lab', to: '/octave' },
+  { label: 'Turbo C++ Lab', to: '/turbo-c' },
   { label: 'x86 Studio', to: studioUrl },
 ];
 
