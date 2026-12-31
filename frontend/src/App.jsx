@@ -7,12 +7,14 @@ import StartCoding from '../pages/StartCoding';
 import X86Studio from '../pages/X86Studio';
 import OctaveLab from '../pages/OctaveLab';
 import LinuxTerminal from '../pages/LinuxTerminal';
+import TurboC from '../pages/TurboC';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/start-coding" element={<StartCoding />} />
+      <Route path="/turbo-c" element={<TurboC />} />
       <Route path="/android-lab" element={<AndroidLab />} />
       <Route path="/x86-studio" element={<X86Studio />} />
       <Route path="/python-idle" element={<PythonIdle />} />
