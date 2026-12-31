@@ -11,4 +11,6 @@ jobs:
     steps:
       - name: Ping backend health endpoint
         run: |
-          curl -fsS https://brainbox-backend-vmai.onrender.com/health || echo "Ping failed"
+          curl -fsS https://brainbox-backend-vmai.onrender.com/health || echo "Backend ping failed"
+          curl -fsS https://brainbox-linux-terminal.onrender.com/api/health || echo "Linux Terminal ping failed"
+
