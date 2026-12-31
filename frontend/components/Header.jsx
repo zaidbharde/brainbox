@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 const studioUrl = import.meta.env.VITE_X86_STUDIO_URL || '/x86-studio/';
@@ -19,14 +20,16 @@ const navItems = [
 
 export default function Header() {
   const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-[#070b12]/85 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-        <Link className="text-xl font-bold text-white font-sans" to="/">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 sm:py-4">
+        <Link className="text-lg font-bold text-white font-sans sm:text-xl" to="/">
           Brain<span className="text-accent">Box</span>
         </Link>
-        <nav className="flex items-center gap-2 md:gap-4">
+        {/* Desktop nav */}
+        <nav className="hidden items-center gap-1 md:flex md:gap-2 lg:gap-4">
           {navItems.map((item) => {
             const isActive = location.pathname === item.to;
             const isHash = item.to.includes('#');
@@ -36,7 +39,7 @@ export default function Header() {
                 href={item.to}
                 target={item.newTab ? '_blank' : undefined}
                 rel={item.newTab ? 'noreferrer' : undefined}
-                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                className={`rounded-lg px-2 py-1.5 text-xs font-medium transition lg:px-3 lg:py-2 lg:text-sm ${
                   isActive && !isHash
                     ? 'bg-[#132238] text-white'
                     : 'text-slate-300 hover:bg-[#132238] hover:text-white'
@@ -47,7 +50,48 @@ export default function Header() {
             );
           })}
         </nav>
+        {/* Mobile hamburger */}
+        <button
+          className="flex h-9 w-9 items-center justify-center rounded-lg border border-border/60 text-slate-300 transition hover:bg-[#132238] hover:text-white md:hidden"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Toggle menu"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            {menuOpen ? (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            ) : (
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            )}
+          </svg>
+        </button>
       </div>
+      {/* Mobile dropdown */}
+      {menuOpen && (
+        <nav className="border-t border-border/60 bg-[#070b12]/95 px-4 py-3 md:hidden">
+          <div className="flex flex-col gap-1">
+            {navItems.map((item) => {
+              const isActive = location.pathname === item.to;
+              const isHash = item.to.includes('#');
+              return (
+                <a
+                  key={item.label}
+                  href={item.to}
+                  target={item.newTab ? '_blank' : undefined}
+                  rel={item.newTab ? 'noreferrer' : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                    isActive && !isHash
+                      ? 'bg-[#132238] text-white'
+                      : 'text-slate-300 hover:bg-[#132238] hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
