@@ -1,7 +1,6 @@
 import { ArrowRight, Binary, Braces, Cpu, Laptop, ServerCog, Smartphone, TerminalSquare } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import Header from '../components/Header';
 
 const features = [
   {
@@ -67,7 +66,6 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-[#04070d] text-slate-100">
-      <Header />
       <main className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <video
