@@ -71,9 +71,9 @@ textarea,
     padding-right: 0.75rem;
   }
 
-  .max-w-[1750px],
-  .max-w-[1700px],
-  .max-w-[1600px] {
+  .max-w-\[1750px\],
+  .max-w-\[1700px\],
+  .max-w-\[1600px\] {
     max-width: 100% !important;
     padding-left: 0.75rem;
     padding-right: 0.75rem;
