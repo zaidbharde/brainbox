@@ -60,27 +60,31 @@ export default function Landing() {
     };
   }, []);
 
-  const videoTransform = `translate3d(0, ${scrollY * 0.22}px, 0) scale(${1 + Math.min(scrollY * 0.00008, 0.08)})`;
+  const videoTransform = `scale(${1 + Math.min(scrollY * 0.00005, 0.05)})`;
   const heroTransform = `translate3d(0, ${scrollY * 0.1}px, 0)`;
   const featuresTransform = `translate3d(0, ${Math.max(0, 30 - scrollY * 0.04)}px, 0)`;
 
   return (
     <div className="min-h-screen bg-[#04070d] text-slate-100">
-      <main className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <video
-            className="h-full w-full object-cover opacity-70 saturate-[1.18] contrast-[1.12] brightness-[1.18]"
-            style={{ transform: videoTransform, transformOrigin: 'center center' }}
-            autoPlay
-            loop
-            muted
-            playsInline
-          >
-            <source src={backgroundVideoUrl} type="video/mp4" />
-          </video>
+      <main className="relative overflow-x-clip">
+        <div className="pointer-events-none absolute inset-0">
+          <div className="sticky top-0 h-screen w-full overflow-hidden">
+            <video
+              className="h-full w-full object-cover opacity-90 will-change-transform"
+              style={{ transform: videoTransform, transformOrigin: 'center center' }}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              poster="/website-animation-poster.webp"
+            >
+              <source src={backgroundVideoUrl} type="video/mp4" />
+            </video>
+          </div>
         </div>
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(110,208,255,0.22),transparent_35%),radial-gradient(circle_at_90%_20%,rgba(139,255,190,0.12),transparent_30%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,7,13,0.12)_0%,rgba(4,7,13,0.42)_55%,rgba(4,7,13,0.72)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_0%,rgba(110,208,255,0.16),transparent_35%),radial-gradient(circle_at_90%_20%,rgba(139,255,190,0.08),transparent_30%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(4,7,13,0.2)_0%,rgba(4,7,13,0.38)_55%,rgba(4,7,13,0.72)_100%)]" />
         <div className="pointer-events-none absolute inset-0 opacity-12 [background-image:linear-gradient(rgba(107,114,128,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(107,114,128,0.14)_1px,transparent_1px)] [background-size:42px_42px]" />
 
         <section
