@@ -25,9 +25,17 @@ function buildJavaSource(code) {
   return { className, source: wrapped };
 }
 
+const JDK_BIN = 'C:\\Program Files\\Microsoft\\jdk-17.0.21.103-hotspot\\bin';
+
 export async function runJava({ code, stdin = '' }) {
-  const javac = await pickAvailableCommand(['javac']);
-  const java = await pickAvailableCommand(['java']);
+  const javac = await pickAvailableCommand([
+    `${JDK_BIN}\\javac.exe`,
+    'javac',
+  ]);
+  const java = await pickAvailableCommand([
+    `${JDK_BIN}\\java.exe`,
+    'java',
+  ]);
 
   if (!javac || !java) {
     return missingCommandResult('Java', 'Install JDK (javac + java) and ensure it is in PATH.');
