@@ -861,7 +861,7 @@ const project = {
   gitFiles:[], branch:'main', lastSaved: Date.now()
 };
 
-const API_BASE = localStorage.getItem('androidbox_api') || `${window.location.origin}/api/android-lab`;
+const API_BASE = localStorage.getItem('androidbox_api') || 'https://brainbox-backend-vmai.onrender.com/api/android-lab';
 let backendAvailable = false;
 let lastBuildArtifactPath = '';
 const EXCLUDED_PATH_SEGMENTS = new Set([
