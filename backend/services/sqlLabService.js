@@ -61,8 +61,13 @@ function parseJsonRows(text) {
   return JSON.parse(text);
 }
 
+const SQLITE_BIN = 'C:\\Users\\skaif\\AppData\\Local\\Microsoft\\WinGet\\Packages\\SQLite.SQLite_Microsoft.Winget.Source_8wekyb3d8bbwe';
+
 async function ensureSqliteBinary() {
-  const sqlite = await pickAvailableCommand(['sqlite3']);
+  const sqlite = await pickAvailableCommand([
+    'sqlite3',
+    `${SQLITE_BIN}\\sqlite3.exe`,
+  ]);
   if (!sqlite) {
     throw new Error('sqlite3 runtime not found. Install sqlite3 and ensure it is in PATH.');
   }
@@ -81,6 +86,7 @@ async function runSqlite(sql, { expectRows = false } = {}) {
   const result = await runCommand(sqlite, args, {
     timeoutMs: SQLITE_TIMEOUT_MS,
     input: `${sql}\n`,
+    env: { PATH: `${SQLITE_BIN};${process.env.PATH || ''}` },
   });
 
   if (result.spawnError) {
