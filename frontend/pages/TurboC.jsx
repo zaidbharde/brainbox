@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { Home, MonitorCog, Play, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../src/config';
 
 const CANVAS_WIDTH = 640;
 const CANVAS_HEIGHT = 420;
@@ -1281,7 +1282,7 @@ export default function TurboC() {
         return;
       }
 
-      const response = await fetch('/api/compile', {
+      const response = await fetch(apiUrl('/api/compile'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

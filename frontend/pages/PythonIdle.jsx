@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../src/config';
 import { Eraser, LogOut, RefreshCw, TerminalSquare } from 'lucide-react';
 
 function pushHistory(setHistory, entry) {
@@ -44,7 +45,7 @@ export default function PythonIdle() {
   const createSession = useCallback(async () => {
     setConnecting(true);
     try {
-      const response = await fetch('/api/python-idle/session', { method: 'POST' });
+      const response = await fetch(apiUrl('/api/python-idle/session'), { method: 'POST' });
       const result = await response.json();
       if (!response.ok) {
         throw new Error(result.error || 'Failed to create session');
@@ -84,7 +85,7 @@ export default function PythonIdle() {
       if (!sessionId) {
         return;
       }
-      fetch('/api/python-idle/exit', {
+fetch(apiUrl('/api/python-idle/exit'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId }),
@@ -104,7 +105,7 @@ export default function PythonIdle() {
     pushHistory(setHistory, { type: 'input', text: currentLine });
 
     try {
-      const response = await fetch('/api/python-idle/execute', {
+      const response = await fetch(apiUrl('/api/python-idle/execute'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId, line: currentLine }),
@@ -136,7 +137,7 @@ export default function PythonIdle() {
   const restartSession = useCallback(async () => {
     setBusy(true);
     try {
-      const response = await fetch('/api/python-idle/restart', {
+      const response = await fetch(apiUrl('/api/python-idle/restart'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId }),
@@ -162,7 +163,7 @@ export default function PythonIdle() {
 
     setBusy(true);
     try {
-      await fetch('/api/python-idle/exit', {
+      await fetch(apiUrl('/api/python-idle/exit'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sessionId }),

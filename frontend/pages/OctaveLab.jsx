@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { Eraser, Home, Play, Sigma, SquareTerminal } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../src/config';
 
 const starterCode = `% MATLAB Lab (GNU Octave backend)
 % Example: plot a damped signal
@@ -45,7 +46,7 @@ export default function OctaveLab() {
     setPlotUrl('');
 
     try {
-      const response = await fetch('/api/run-octave', {
+      const response = await fetch(apiUrl('/api/run-octave'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code }),

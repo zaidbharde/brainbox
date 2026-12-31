@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { FolderOpen, Play, RotateCcw, Save, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { apiUrl } from '../src/config';
 import {
   clearGraphicsCanvas,
   detectGraphicsCode,
@@ -231,7 +231,7 @@ export default function StartCoding() {
       clearGraphicsCanvas(canvasRef.current, '#000000');
 
       const stdIn = collectStdIn(language, codeByLanguage[language]);
-      const response = await fetch('/api/compile', {
+      const response = await fetch(apiUrl('/api/compile'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { Database, Eraser, Play, RotateCcw, Table2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../src/config';
 
 const starterSql = `-- SQL Lab (MySQL-Compatible Mode)
 -- Start with CREATE TABLE, then INSERT and SELECT.
@@ -100,7 +101,7 @@ export default function SqlLab() {
     setExecutionMs(null);
     const startedAt = performance.now();
     try {
-      const response = await fetch('/api/sql-lab/query', {
+      const response = await fetch(apiUrl('/api/sql-lab/query'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: sql }),
@@ -166,7 +167,7 @@ export default function SqlLab() {
     setStatementFeedback([]);
     const startedAt = performance.now();
     try {
-      const response = await fetch('/api/sql-lab/tables');
+      const response = await fetch(apiUrl('/api/sql-lab/tables'));
       setResult(await response.json());
       setExecutionMs(Math.round(performance.now() - startedAt));
     } catch (error) {
@@ -188,7 +189,7 @@ export default function SqlLab() {
     setStatementFeedback([]);
     const startedAt = performance.now();
     try {
-      const response = await fetch(`/api/sql-lab/describe/${encodeURIComponent(table.trim())}`);
+      const response = await fetch(apiUrl(`/api/sql-lab/describe/${encodeURIComponent(table.trim())}`));
       setResult(await response.json());
       setExecutionMs(Math.round(performance.now() - startedAt));
     } catch (error) {
@@ -210,7 +211,7 @@ export default function SqlLab() {
     setStatementFeedback([]);
     const startedAt = performance.now();
     try {
-      const response = await fetch('/api/sql-lab/reset', { method: 'POST' });
+      const response = await fetch(apiUrl('/api/sql-lab/reset'), { method: 'POST' });
       setResult(await response.json());
       setExecutionMs(Math.round(performance.now() - startedAt));
     } catch (error) {
