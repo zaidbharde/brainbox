@@ -49,38 +49,76 @@ textarea,
   }
 }
 
-/* Mobile responsive overrides */
 @media (max-width: 640px) {
-  .brainbox-cta-button {
-    padding: 0.6rem 1rem;
-    font-size: 0.85rem;
-    gap: 0.35rem;
+  /* Compact buttons on mobile */
+  button, a.brainbox-cta-button {
+    font-size: 0.8rem;
+    padding: 0.5rem 0.75rem;
   }
-  .brainbox-cta-button::after {
+  /* Make button groups scroll horizontally instead of wrapping awkwardly */
+  .flex.flex-wrap {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .flex.flex-wrap::-webkit-scrollbar {
+    display: none;
+  }
+  /* Smaller header titles */
+  h1 {
+    font-size: 1.5rem !important;
+  }
+  /* Full-width editors on mobile */
+  .monaco-editor {
+    min-height: 200px;
+  }
+  /* Reduce padding */
+  .px-6 {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+  .px-4 {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  /* Compact cards */
+  .rounded-xl {
+    border-radius: 0.5rem;
+  }
+  .p-6 {
+    padding: 0.75rem !important;
+  }
+  .p-8 {
+    padding: 1rem !important;
+  }
+  /* Text sizes */
+  .text-xl {
+    font-size: 0.9rem !important;
+  }
+  .text-4xl {
+    font-size: 1.5rem !important;
+  }
+  .text-7xl {
+    font-size: 2rem !important;
+  }
+  .text-3xl {
+    font-size: 1.25rem !important;
+  }
+  /* Grid single column */
+  .grid {
+    grid-template-columns: 1fr !important;
+  }
+  /* Hero section */
+  .max-w-4xl {
+    max-width: 100% !important;
+  }
+  /* Hide video on mobile to save bandwidth */
+  video {
     display: none;
   }
 }
 
-@media (max-width: 768px) {
-  h1 {
-    font-size: 2rem !important;
-  }
-  .text-4xl {
-    font-size: 1.75rem !important;
-  }
-  .text-7xl {
-    font-size: 2.5rem !important;
-  }
-  .text-xl {
-    font-size: 1rem !important;
-  }
-  .text-3xl {
-    font-size: 1.5rem !important;
-  }
-  .grid.md\\:grid-cols-2 {
-    grid-template-columns: 1fr !important;
-  }
-}
 
 .brainbox-cta-button {
   position: relative;
