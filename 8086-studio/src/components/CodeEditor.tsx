@@ -4,20 +4,12 @@ import { cn } from '@/utils/cn';
 interface CodeEditorProps {
   value: string;
   onChange: (value: string) => void;
-  language?: 'simple' | 'python' | 'javascript' | 'java' | 'c' | 'assembly';
+  language?: 'high-level' | 'assembly';
   readOnly?: boolean;
   className?: string;
 }
 
-const KEYWORDS_SIMPLE = ['program', 'end', 'if', 'else', 'while', 'for', 'print', 'input', 'var', 'then', 'do', 'to', 'step', 'and', 'or', 'not', 'true', 'false'];
-const KEYWORDS_PYTHON = ['if', 'elif', 'else', 'while', 'for', 'in', 'range', 'print', 'input', 'and', 'or', 'not', 'True', 'False', 'None', 'pass', 'break', 'continue', 'return'];
-const KEYWORDS_CLIKE = [
-  'if', 'else', 'while', 'for', 'return', 'break', 'continue',
-  'let', 'const', 'var', 'function', 'class', 'new',
-  'public', 'private', 'protected', 'static', 'void',
-  'int', 'long', 'short', 'byte', 'float', 'double', 'char', 'boolean', 'string',
-  'true', 'false', 'null'
-];
+const KEYWORDS_HL = ['program', 'end', 'if', 'else', 'while', 'for', 'print', 'input', 'var', 'then', 'do', 'to', 'step', 'and', 'or', 'not', 'true', 'false'];
 const KEYWORDS_ASM = [
   'MOV', 'ADD', 'ADC', 'SUB', 'SBB', 'MUL', 'DIV', 'MOD', 'CMP',
   'JMP', 'JE', 'JZ', 'JNE', 'JNZ', 'JL', 'JG', 'JLE', 'JGE', 'JNGE', 'JNLE', 'JNG', 'JNL',
@@ -38,7 +30,7 @@ interface Token {
   value: string;
 }
 
-export function CodeEditor({ value, onChange, language = 'simple', readOnly = false, className }: CodeEditorProps) {
+export function CodeEditor({ value, onChange, language = 'high-level', readOnly = false, className }: CodeEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const highlightRef = useRef<HTMLDivElement>(null);
   const lineNumbersRef = useRef<HTMLDivElement>(null);
@@ -72,24 +64,12 @@ export function CodeEditor({ value, onChange, language = 'simple', readOnly = fa
   };
 
   // Tokenize a line into separate tokens
-  const tokenizeLine = (line: string, lang: 'simple' | 'python' | 'javascript' | 'java' | 'c' | 'assembly'): Token[] => {
+  const tokenizeLine = (line: string, lang: 'high-level' | 'assembly'): Token[] => {
     const tokens: Token[] = [];
-    const keywords = lang === 'assembly'
-      ? KEYWORDS_ASM
-      : lang === 'simple'
-        ? KEYWORDS_SIMPLE
-      : lang === 'python'
-        ? KEYWORDS_PYTHON
-        : KEYWORDS_CLIKE;
+    const keywords = lang === 'assembly' ? KEYWORDS_ASM : KEYWORDS_HL;
     
     // Check for comment first
-    const commentTokens = lang === 'assembly'
-      ? [';']
-      : lang === 'simple'
-        ? ['#', '//', ';']
-      : lang === 'python'
-        ? ['#']
-        : ['//'];
+    const commentTokens = lang === 'assembly' ? [';'] : ['#', '//', ';'];
     let commentIndex = -1;
     for (const token of commentTokens) {
       const idx = line.indexOf(token);
@@ -261,7 +241,7 @@ export function CodeEditor({ value, onChange, language = 'simple', readOnly = fa
           {/* Syntax Highlighted Layer */}
           <div
             ref={highlightRef}
-            className="absolute inset-x-0 top-0 bottom-6 py-3 px-4 font-mono text-sm overflow-auto pointer-events-none whitespace-pre"
+            className="absolute inset-0 py-3 px-4 font-mono text-sm overflow-auto pointer-events-none whitespace-pre"
             style={{ tabSize: 2 }}
           >
             {highlightCode(value)}
@@ -276,7 +256,7 @@ export function CodeEditor({ value, onChange, language = 'simple', readOnly = fa
             onClick={updateCursorLine}
             readOnly={readOnly}
             className={cn(
-              'absolute inset-x-0 top-0 bottom-6 w-full py-3 px-4 bg-transparent text-transparent caret-white',
+              'absolute inset-0 w-full h-full py-3 px-4 bg-transparent text-transparent caret-white',
               'resize-none outline-none font-mono text-sm leading-6',
               'selection:bg-[#4ed8c9]/30 code-editor'
             )}

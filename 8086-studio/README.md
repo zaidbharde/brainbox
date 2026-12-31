@@ -1,44 +1,23 @@
-# x86 Studio (BrainBox Module)
+# x86 Studio — 8086 IDE with Custom Language Layer
 
-This module is the full-screen 8086 Studio app used by BrainBox.
+**x86 Studio — 8086 IDE** is an educational programming environment that combines a custom high-level language with an Intel 8086 assembly simulation engine. The system allows users to write programs in a simplified, human-friendly syntax while transparently showing how those instructions translate into real assembly code.
 
-## Changes applied
+This dual-layer design helps learners understand the bridge between high-level logic and low-level machine behavior. As code is written in the custom language, the IDE reveals the equivalent assembly instructions and demonstrates how they execute inside a virtual 8086 CPU.
 
-- Firebase removed
-- Login/signup removed
-- User database persistence removed
-- History UI removed
-- App opens directly to x86 Studio landing page
+The platform is built to make system-level learning interactive and intuitive. Users can experiment with their own language constructs, observe assembly generation, and step through execution to understand registers, memory flow, and instruction behavior.
 
-## Run
+## Key Features
 
-```bash
-cd brainbox/8086-studio
-npm install
-npm run dev -- --port 5173
-```
+* Custom beginner-friendly programming language
+* Automatic translation into 8086 assembly
+* Virtual CPU simulation with step-by-step execution
+* Real-time visibility of registers and memory behavior
+* Designed for learning computer architecture and assembly
 
-x86 Studio runs at `http://localhost:5173`.
+## Purpose
 
-## Engines
+The goal of this project is to simplify low-level programming education by letting users code in a readable syntax while learning how assembly works behind the scenes. It bridges abstraction and hardware-level understanding in a practical way.
 
-The lab runs one of two 8086 engines. The legacy one in `src/emulator/` is the
-default and is unchanged; the new one in `src/engine/` is selected with a URL
-parameter:
+---
 
-```
-http://localhost:5173/?engine=v2
-```
-
-The **Run** button uses the selected engine. The debugger is still legacy-only.
-
-- [`docs/HANDOFF.md`](docs/HANDOFF.md) — how the two engines are joined, what is
-  verified, and what is left
-- [`docs/engine-v2-divergences.md`](docs/engine-v2-divergences.md) — every place the
-  two engines differ, and which of them is right
-
-## Test
-
-```bash
-npm test
-```
+This environment is ideal for students, experimentation, and anyone curious about how high-level instructions become assembly-level operations.

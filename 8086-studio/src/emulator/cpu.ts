@@ -5,23 +5,14 @@ const MEMORY_SIZE = 4096;
 const STACK_START = 4094; // Top of stack
 const IO_PORT_BASE = 0x0300;
 const IO_PORT_COUNT = 128;
-const DATA_SEGMENT_BASE = 0x0100;
 
-export function createInitialState(initialMemory?: Uint8Array): CPUState {
-  const memory = new Uint8Array(MEMORY_SIZE);
-  if (initialMemory) {
-    memory.set(initialMemory.slice(0, MEMORY_SIZE));
-  }
+export function createInitialState(): CPUState {
   return {
     registers: {
       AX: 0,
       BX: 0,
       CX: 0,
       DX: 0,
-      CS: 0,
-      DS: DATA_SEGMENT_BASE,
-      ES: DATA_SEGMENT_BASE,
-      SS: 0,
       SI: 0,
       DI: 0,
       SP: STACK_START,
@@ -29,7 +20,7 @@ export function createInitialState(initialMemory?: Uint8Array): CPUState {
       IP: 0,
       FLAGS: 0,
     },
-    memory,
+    memory: new Uint8Array(MEMORY_SIZE),
     halted: false,
     error: null,
   };
@@ -44,31 +35,9 @@ const FLAG_SF = 0x0080;  // Sign Flag
 const FLAG_OF = 0x0800;  // Overflow Flag
 
 const WORD_MASK = 0xFFFF;
-const BYTE_MASK = 0xFF;
-const WORD_REGISTERS = ['AX', 'BX', 'CX', 'DX', 'CS', 'DS', 'ES', 'SS', 'SI', 'DI', 'SP', 'BP'] as const;
-const BYTE_REGISTER_MAP = {
-  AL: { word: 'AX', part: 'low' },
-  AH: { word: 'AX', part: 'high' },
-  BL: { word: 'BX', part: 'low' },
-  BH: { word: 'BX', part: 'high' },
-  CL: { word: 'CX', part: 'low' },
-  CH: { word: 'CX', part: 'high' },
-  DL: { word: 'DX', part: 'low' },
-  DH: { word: 'DX', part: 'high' },
-} as const;
-
-type WordRegisterName = typeof WORD_REGISTERS[number];
-type RegisterOperand =
-  | { width: 16; register: WordRegisterName }
-  | { width: 8; register: WordRegisterName; part: 'low' | 'high' };
-type MemoryOperand = { address: number; width: 8 | 16 };
 
 function mask16(value: number): number {
   return value & WORD_MASK;
-}
-
-function mask8(value: number): number {
-  return value & BYTE_MASK;
 }
 
 function hasEvenParity(byteValue: number): boolean {
@@ -138,6 +107,40 @@ function setFlagsSub(a: number, b: number, result: number): number {
   return flags;
 }
 
+function setFlagsAdc(a: number, b: number, carry: number, result: number): number {
+  const res16 = mask16(result);
+  let flags = baseResultFlags(res16);
+
+  if (result > WORD_MASK) {
+    flags |= FLAG_CF;
+  }
+  if ((a & 0xF) + (b & 0xF) + carry > 0xF) {
+    flags |= FLAG_AF;
+  }
+  if ((~(a ^ b) & (a ^ res16) & 0x8000) !== 0) {
+    flags |= FLAG_OF;
+  }
+
+  return flags;
+}
+
+function setFlagsSbb(a: number, b: number, borrow: number, result: number): number {
+  const res16 = mask16(result);
+  let flags = baseResultFlags(res16);
+
+  if ((a & WORD_MASK) < (b & WORD_MASK) + borrow) {
+    flags |= FLAG_CF;
+  }
+  if ((a & 0xF) < (b & 0xF) + borrow) {
+    flags |= FLAG_AF;
+  }
+  if (((a ^ b) & (a ^ res16) & 0x8000) !== 0) {
+    flags |= FLAG_OF;
+  }
+
+  return flags;
+}
+
 function setFlagsLogic(result16: number): number {
   return baseResultFlags(result16);
 }
@@ -174,28 +177,11 @@ export function setFlags(a: number, b: number, result: number, isSubtraction: bo
 
 export function parseRegister(operand: string): keyof Registers | null {
   const upper = operand.toUpperCase().trim();
-  if ((WORD_REGISTERS as readonly string[]).includes(upper)) {
+  const validRegs = ['AX', 'BX', 'CX', 'DX', 'SI', 'DI', 'SP', 'BP'];
+  if (validRegs.includes(upper)) {
     return upper as keyof Registers;
   }
   return null;
-}
-
-function parseRegisterOperand(operand: string): RegisterOperand | null {
-  const upper = operand.toUpperCase().trim();
-  if ((WORD_REGISTERS as readonly string[]).includes(upper)) {
-    return { width: 16, register: upper as WordRegisterName };
-  }
-
-  const alias = BYTE_REGISTER_MAP[upper as keyof typeof BYTE_REGISTER_MAP];
-  if (!alias) {
-    return null;
-  }
-
-  return {
-    width: 8,
-    register: alias.word,
-    part: alias.part,
-  };
 }
 
 export function parseImmediate(operand: string): number | null {
@@ -228,13 +214,12 @@ export function parseImmediate(operand: string): number | null {
   return null;
 }
 
-function parseMemoryOperand(operand: string, registers: Registers): MemoryOperand | null {
+function parseMemoryOperand(operand: string, registers: Registers): number | null {
   const trimmed = operand.trim();
-  const match = trimmed.match(/^(?:(BYTE|WORD)\s+PTR\s+)?\[(.+)\]$/i);
+  const match = trimmed.match(/^\[(.+)\]$/);
   if (!match) return null;
 
-  const width = match[1]?.toUpperCase() === 'BYTE' ? 8 : 16;
-  const inner = match[2].replace(/\s+/g, '');
+  const inner = match[1].replace(/\s+/g, '');
   if (!inner) return null;
 
   // Register or register +/- offset
@@ -248,20 +233,13 @@ function parseMemoryOperand(operand: string, registers: Registers): MemoryOperan
       if (parsed === null) return null;
       offset = parsed;
     }
-    return { address: mask16(registers[reg] + offset), width };
+    return mask16(registers[reg] + offset);
   }
 
   // Direct address
   const imm = parseImmediate(inner);
   if (imm === null) return null;
-  return { address: mask16(imm), width };
-}
-
-function readByte(state: CPUState, address: number): number {
-  if (address < 0 || address >= state.memory.length) {
-    throw new Error(`Memory read out of bounds: 0x${address.toString(16).toUpperCase()}`);
-  }
-  return state.memory[address];
+  return mask16(imm);
 }
 
 function readWord(state: CPUState, address: number): number {
@@ -271,13 +249,6 @@ function readWord(state: CPUState, address: number): number {
   return state.memory[address] | (state.memory[address + 1] << 8);
 }
 
-function writeByte(state: CPUState, address: number, value: number): void {
-  if (address < 0 || address >= state.memory.length) {
-    throw new Error(`Memory write out of bounds: 0x${address.toString(16).toUpperCase()}`);
-  }
-  state.memory[address] = mask8(value);
-}
-
 function writeWord(state: CPUState, address: number, value: number): void {
   if (address < 0 || address + 1 >= state.memory.length) {
     throw new Error(`Memory write out of bounds: 0x${address.toString(16).toUpperCase()}`);
@@ -285,40 +256,6 @@ function writeWord(state: CPUState, address: number, value: number): void {
   const val = mask16(value);
   state.memory[address] = val & 0xFF;
   state.memory[address + 1] = (val >> 8) & 0xFF;
-}
-
-function readRegisterValue(register: RegisterOperand, registers: Registers): number {
-  const wordValue = registers[register.register];
-  if (register.width === 16) {
-    return wordValue;
-  }
-  return register.part === 'low' ? (wordValue & BYTE_MASK) : ((wordValue >> 8) & BYTE_MASK);
-}
-
-function writeRegisterValue(register: RegisterOperand, registers: Registers, value: number): void {
-  if (register.width === 16) {
-    registers[register.register] = mask16(value);
-    return;
-  }
-
-  const wordValue = registers[register.register];
-  if (register.part === 'low') {
-    registers[register.register] = (wordValue & 0xFF00) | mask8(value);
-  } else {
-    registers[register.register] = ((mask8(value) << 8) | (wordValue & BYTE_MASK)) & WORD_MASK;
-  }
-}
-
-function readMemoryValue(state: CPUState, memory: MemoryOperand): number {
-  return memory.width === 8 ? readByte(state, memory.address) : readWord(state, memory.address);
-}
-
-function writeMemoryValue(state: CPUState, memory: MemoryOperand, value: number): void {
-  if (memory.width === 8) {
-    writeByte(state, memory.address, value);
-  } else {
-    writeWord(state, memory.address, value);
-  }
 }
 
 function resolveJumpTarget(
@@ -370,21 +307,20 @@ function resolveInterruptTarget(
 }
 
 function getPortAddress(portValue: number): number {
-  const port = portValue & 0xFF;
-  if (port >= IO_PORT_COUNT) {
-    throw new Error(`Invalid I/O port: ${port}`);
+  if (!Number.isInteger(portValue) || portValue < 0 || portValue >= IO_PORT_COUNT) {
+    throw new Error(`Invalid I/O port: ${portValue}`);
   }
-  return IO_PORT_BASE + port * 2;
+  return IO_PORT_BASE + portValue * 2;
 }
 
 function resolveValue(state: CPUState, operand: string): number {
-  const reg = parseRegisterOperand(operand);
+  const reg = parseRegister(operand);
   if (reg) {
-    return readRegisterValue(reg, state.registers);
+    return state.registers[reg];
   }
-  const memOperand = parseMemoryOperand(operand, state.registers);
-  if (memOperand !== null) {
-    return readMemoryValue(state, memOperand);
+  const memAddr = parseMemoryOperand(operand, state.registers);
+  if (memAddr !== null) {
+    return readWord(state, memAddr);
   }
   const imm = parseImmediate(operand);
   if (imm !== null) {
@@ -411,9 +347,9 @@ export function executeInstruction(
   try {
     switch (opcode.toUpperCase()) {
       case 'MOV': {
-        const destReg = parseRegisterOperand(operands[0]);
+        const destReg = parseRegister(operands[0]);
         const destMem = parseMemoryOperand(operands[0], newState.registers);
-        const srcReg = parseRegisterOperand(operands[1]);
+        const srcReg = parseRegister(operands[1]);
         const srcMem = parseMemoryOperand(operands[1], newState.registers);
         const srcImm = srcReg || srcMem !== null ? null : parseImmediate(operands[1]);
 
@@ -429,126 +365,88 @@ export function executeInstruction(
 
         let value: number;
         if (srcReg) {
-          value = readRegisterValue(srcReg, newState.registers);
+          value = newState.registers[srcReg];
         } else if (srcMem !== null) {
-          value = readMemoryValue(newState, srcMem);
+          value = readWord(newState, srcMem);
         } else {
           value = srcImm as number;
         }
 
         if (destReg) {
-          writeRegisterValue(destReg, newState.registers, value);
+          newState.registers[destReg] = mask16(value);
         } else if (destMem !== null) {
-          writeMemoryValue(newState, destMem, value);
+          writeWord(newState, destMem, value);
         }
         newState.registers.IP++;
         break;
       }
       
       case 'ADD': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         const value = resolveValue(newState, operands[1]);
-        const width = destReg?.width ?? destMem!.width;
-        const a = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const b = value & mask;
+        const a = newState.registers[dest];
+        const b = value & WORD_MASK;
         const result = a + b;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
-        newState.registers.FLAGS = setFlagsAdd(a, b, width === 8 ? mask8(result) : result);
+        newState.registers[dest] = mask16(result);
+        newState.registers.FLAGS = setFlagsAdd(a, b, result);
         newState.registers.IP++;
         break;
       }
 
       case 'ADC': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
 
         const value = resolveValue(newState, operands[1]);
         const carry = (newState.registers.FLAGS & FLAG_CF) ? 1 : 0;
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const a = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const b = (value & mask) + carry;
-        const result = a + b;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
-        newState.registers.FLAGS = setFlagsAdd(a, b, width === 8 ? mask8(result) : result);
+        const a = newState.registers[dest];
+        const b = value & WORD_MASK;
+        const result = a + b + carry;
+        newState.registers[dest] = mask16(result);
+        newState.registers.FLAGS = setFlagsAdc(a, b, carry, result);
         newState.registers.IP++;
         break;
       }
       
       case 'SUB': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         const value = resolveValue(newState, operands[1]);
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const a = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const b = value & mask;
+        const a = newState.registers[dest];
+        const b = value & WORD_MASK;
         const result = a - b;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
-        newState.registers.FLAGS = setFlagsSub(a, b, width === 8 ? mask8(result) : result);
+        newState.registers[dest] = mask16(result);
+        newState.registers.FLAGS = setFlagsSub(a, b, result);
         newState.registers.IP++;
         break;
       }
 
       case 'SBB': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
 
         const value = resolveValue(newState, operands[1]);
         const borrow = (newState.registers.FLAGS & FLAG_CF) ? 1 : 0;
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const a = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const b = (value & mask) + borrow;
-        const result = a - b;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
-        newState.registers.FLAGS = setFlagsSub(a, b, width === 8 ? mask8(result) : result);
+        const a = newState.registers[dest];
+        const b = value & WORD_MASK;
+        const result = a - b - borrow;
+        newState.registers[dest] = mask16(result);
+        newState.registers.FLAGS = setFlagsSbb(a, b, borrow, result);
         newState.registers.IP++;
         break;
       }
       
       case 'MUL': {
-        const regOperand = parseRegisterOperand(operands[0]);
-        const memOperand = parseMemoryOperand(operands[0], newState.registers);
-        const width = regOperand?.width ?? memOperand?.width ?? 16;
-        const value = resolveValue(newState, operands[0]) & (width === 8 ? BYTE_MASK : WORD_MASK);
-        let upper = 0;
-
-        if (width === 8) {
-          const result = (readRegisterValue({ width: 8, register: 'AX', part: 'low' }, newState.registers) & BYTE_MASK) * value;
-          writeRegisterValue({ width: 16, register: 'AX' }, newState.registers, result);
-          upper = (result >> 8) & BYTE_MASK;
-        } else {
-          const result = (newState.registers.AX & WORD_MASK) * value;
-          newState.registers.AX = result & WORD_MASK;
-          newState.registers.DX = (result >>> 16) & WORD_MASK;
-          upper = newState.registers.DX;
-        }
-
+        // MUL src - Unsigned multiply AX * src, result in DX:AX
+        const value = resolveValue(newState, operands[0]) & WORD_MASK;
+        const result = (newState.registers.AX & WORD_MASK) * value;
+        newState.registers.AX = result & WORD_MASK;
+        newState.registers.DX = (result >>> 16) & WORD_MASK;
+        // Only CF and OF are defined for MUL
+        const upper = newState.registers.DX;
         let flags = newState.registers.FLAGS & ~(FLAG_CF | FLAG_OF);
         if (upper !== 0) {
           flags |= FLAG_CF | FLAG_OF;
@@ -559,164 +457,105 @@ export function executeInstruction(
       }
       
       case 'DIV': {
-        const regOperand = parseRegisterOperand(operands[0]);
-        const memOperand = parseMemoryOperand(operands[0], newState.registers);
-        const width = regOperand?.width ?? memOperand?.width ?? 16;
-        const divisor = resolveValue(newState, operands[0]) & (width === 8 ? BYTE_MASK : WORD_MASK);
+        // DIV src - Unsigned divide DX:AX by src, quotient in AX, remainder in DX
+        const divisor = resolveValue(newState, operands[0]) & WORD_MASK;
         if (divisor === 0) {
           throw new Error('Division by zero');
         }
 
-        if (width === 8) {
-          const dividend = newState.registers.AX & WORD_MASK;
-          const quotient = Math.floor(dividend / divisor);
-          const remainder = dividend % divisor;
-          if (quotient > BYTE_MASK) {
-            throw new Error('Division overflow');
-          }
-          writeRegisterValue({ width: 8, register: 'AX', part: 'low' }, newState.registers, quotient);
-          writeRegisterValue({ width: 8, register: 'AX', part: 'high' }, newState.registers, remainder);
-        } else {
-          const dividend = (((newState.registers.DX & WORD_MASK) << 16) | (newState.registers.AX & WORD_MASK)) >>> 0;
-          const quotient = Math.floor(dividend / divisor);
-          const remainder = dividend % divisor;
-          if (quotient > WORD_MASK) {
-            throw new Error('Division overflow');
-          }
-          newState.registers.AX = quotient & WORD_MASK;
-          newState.registers.DX = remainder & WORD_MASK;
+        const dividend = (((newState.registers.DX & WORD_MASK) << 16) | (newState.registers.AX & WORD_MASK)) >>> 0;
+        const quotient = Math.floor(dividend / divisor);
+        const remainder = dividend % divisor;
+        if (quotient > WORD_MASK) {
+          throw new Error('Division overflow');
         }
+        newState.registers.AX = quotient & WORD_MASK;
+        newState.registers.DX = remainder & WORD_MASK;
         newState.registers.IP++;
         break;
       }
       
       case 'MOD': {
-        const regOperand = parseRegisterOperand(operands[0]);
-        const memOperand = parseMemoryOperand(operands[0], newState.registers);
-        const width = regOperand?.width ?? memOperand?.width ?? 16;
-        const divisor = resolveValue(newState, operands[0]) & (width === 8 ? BYTE_MASK : WORD_MASK);
+        // MOD src - Custom instruction for modulo
+        const divisor = resolveValue(newState, operands[0]) & WORD_MASK;
         if (divisor === 0) {
           throw new Error('Division by zero');
         }
 
-        if (width === 8) {
-          const dividend = readRegisterValue({ width: 8, register: 'AX', part: 'low' }, newState.registers) & BYTE_MASK;
-          writeRegisterValue({ width: 8, register: 'AX', part: 'low' }, newState.registers, dividend % divisor);
-        } else {
-          const dividend = newState.registers.AX & WORD_MASK;
-          newState.registers.AX = dividend % divisor;
-        }
+        const dividend = newState.registers.AX & WORD_MASK;
+        newState.registers.AX = dividend % divisor;
         newState.registers.IP++;
         break;
       }
       
       case 'NEG': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
-
-        const width = destReg?.width ?? destMem!.width;
-        const val = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
+        // NEG dest - Two's complement negation
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
+        
+        const val = newState.registers[dest];
         const result = -val;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
-        newState.registers.FLAGS = setFlagsSub(0, val, width === 8 ? mask8(result) : result);
+        newState.registers[dest] = mask16(result);
+        newState.registers.FLAGS = setFlagsSub(0, val, result);
         newState.registers.IP++;
         break;
       }
       
       case 'AND': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         const value = resolveValue(newState, operands[1]);
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const current = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const result = (current & value) & mask;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        const result = (newState.registers[dest] & value) & WORD_MASK;
+        newState.registers[dest] = result;
         newState.registers.FLAGS = setFlagsLogic(result);
         newState.registers.IP++;
         break;
       }
       
       case 'OR': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         const value = resolveValue(newState, operands[1]);
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const current = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const result = (current | value) & mask;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        const result = (newState.registers[dest] | value) & WORD_MASK;
+        newState.registers[dest] = result;
         newState.registers.FLAGS = setFlagsLogic(result);
         newState.registers.IP++;
         break;
       }
       
       case 'XOR': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         const value = resolveValue(newState, operands[1]);
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const current = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const result = (current ^ value) & mask;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        const result = (newState.registers[dest] ^ value) & WORD_MASK;
+        newState.registers[dest] = result;
         newState.registers.FLAGS = setFlagsLogic(result);
         newState.registers.IP++;
         break;
       }
       
       case 'NOT': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
-
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const current = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const result = (~current) & mask;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
+        
+        newState.registers[dest] = mask16(~newState.registers[dest]);
         newState.registers.IP++;
         break;
       }
       
       case 'SHL':
       case 'SAL': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         let count = 1;
         if (operands.length > 1) {
-          const srcReg = parseRegisterOperand(operands[1]);
+          const srcReg = parseRegister(operands[1]);
           if (srcReg) {
-            count = readRegisterValue(srcReg, newState.registers) & 0x1F;
+            count = newState.registers[srcReg] & 0x1F;
           } else {
             const imm = parseImmediate(operands[1]);
             if (imm !== null) count = imm & 0x1F;
@@ -729,35 +568,26 @@ export function executeInstruction(
           break;
         }
 
-        const width = destReg?.width ?? destMem!.width;
-        const maxBits = width === 8 ? 8 : 16;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const signBit = width === 8 ? 0x80 : 0x8000;
-        const value = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const shift = Math.min(count, maxBits);
-        const carry = ((value >> (maxBits - shift)) & 1) !== 0;
-        const result = (value << shift) & mask;
-        const overflow = count === 1 ? (((result ^ value) & signBit) !== 0) : null;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        const value = newState.registers[dest] & WORD_MASK;
+        const shift = Math.min(count, 16);
+        const carry = ((value >> (16 - shift)) & 1) !== 0;
+        const result = mask16(value << shift);
+        const overflow = count === 1 ? (((result ^ value) & 0x8000) !== 0) : null;
+        newState.registers[dest] = result;
         newState.registers.FLAGS = setFlagsShift(result, carry, overflow, newState.registers.FLAGS);
         newState.registers.IP++;
         break;
       }
       
       case 'SHR': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         let count = 1;
         if (operands.length > 1) {
-          const srcReg = parseRegisterOperand(operands[1]);
+          const srcReg = parseRegister(operands[1]);
           if (srcReg) {
-            count = readRegisterValue(srcReg, newState.registers) & 0x1F;
+            count = newState.registers[srcReg] & 0x1F;
           } else {
             const imm = parseImmediate(operands[1]);
             if (imm !== null) count = imm & 0x1F;
@@ -770,33 +600,26 @@ export function executeInstruction(
           break;
         }
 
-        const width = destReg?.width ?? destMem!.width;
-        const maxBits = width === 8 ? 8 : 16;
-        const value = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const shift = Math.min(count, maxBits);
+        const value = newState.registers[dest] & WORD_MASK;
+        const shift = Math.min(count, 16);
         const carry = ((value >> (shift - 1)) & 1) !== 0;
-        const result = width === 8 ? ((value >>> shift) & BYTE_MASK) : ((value >>> shift) & WORD_MASK);
-        const overflow = count === 1 ? ((value & (width === 8 ? 0x80 : 0x8000)) !== 0) : null;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        const result = (value >>> shift) & WORD_MASK;
+        const overflow = count === 1 ? ((value & 0x8000) !== 0) : null;
+        newState.registers[dest] = result;
         newState.registers.FLAGS = setFlagsShift(result, carry, overflow, newState.registers.FLAGS);
         newState.registers.IP++;
         break;
       }
 
       case 'SAR': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
 
         let count = 1;
         if (operands.length > 1) {
-          const srcReg = parseRegisterOperand(operands[1]);
+          const srcReg = parseRegister(operands[1]);
           if (srcReg) {
-            count = readRegisterValue(srcReg, newState.registers) & 0x1F;
+            count = newState.registers[srcReg] & 0x1F;
           } else {
             const imm = parseImmediate(operands[1]);
             if (imm !== null) count = imm & 0x1F;
@@ -809,90 +632,65 @@ export function executeInstruction(
           break;
         }
 
-        const width = destReg?.width ?? destMem!.width;
-        const maxBits = width === 8 ? 8 : 16;
-        const signBit = width === 8 ? 0x80 : 0x8000;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const value = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const signed = (value & signBit) ? (value | ~mask) : value;
-        const shift = Math.min(count, maxBits);
+        const value = newState.registers[dest] & WORD_MASK;
+        const signed = (value & 0x8000) ? (value | ~WORD_MASK) : value;
+        const shift = Math.min(count, 16);
         const carry = ((value >> (shift - 1)) & 1) !== 0;
-        const result = (signed >> shift) & mask;
+        const result = mask16(signed >> shift);
         const overflow = count === 1 ? false : null;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        newState.registers[dest] = result;
         newState.registers.FLAGS = setFlagsShift(result, carry, overflow, newState.registers.FLAGS);
         newState.registers.IP++;
         break;
       }
       
       case 'CMP': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
         const value = resolveValue(newState, operands[1]);
-        const width = destReg?.width ?? destMem!.width;
-        const mask = width === 8 ? BYTE_MASK : WORD_MASK;
-        const a = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
-        const b = value & mask;
+        const a = newState.registers[dest];
+        const b = value & WORD_MASK;
         const result = a - b;
-        newState.registers.FLAGS = setFlagsSub(a, b, width === 8 ? mask8(result) : result);
+        newState.registers.FLAGS = setFlagsSub(a, b, result);
         newState.registers.IP++;
         break;
       }
       
       case 'INC': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
-        const width = destReg?.width ?? destMem!.width;
-        const a = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
+        const a = newState.registers[dest];
         const result = a + 1;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        newState.registers[dest] = mask16(result);
         // INC doesn't affect CF
         const oldCF = newState.registers.FLAGS & FLAG_CF;
-        const normalizedResult = width === 8 ? mask8(result) : result;
-        newState.registers.FLAGS = (setFlagsAdd(a, 1, normalizedResult) & ~FLAG_CF) | oldCF;
+        newState.registers.FLAGS = (setFlagsAdd(a, 1, result) & ~FLAG_CF) | oldCF;
         newState.registers.IP++;
         break;
       }
       
       case 'DEC': {
-        const destReg = parseRegisterOperand(operands[0]);
-        const destMem = parseMemoryOperand(operands[0], newState.registers);
-        if (!destReg && !destMem) throw new Error(`Invalid destination: ${operands[0]}`);
+        const dest = parseRegister(operands[0]);
+        if (!dest) throw new Error(`Invalid destination: ${operands[0]}`);
         
-        const width = destReg?.width ?? destMem!.width;
-        const a = destReg ? readRegisterValue(destReg, newState.registers) : readMemoryValue(newState, destMem!);
+        const a = newState.registers[dest];
         const result = a - 1;
-        if (destReg) {
-          writeRegisterValue(destReg, newState.registers, result);
-        } else {
-          writeMemoryValue(newState, destMem!, result);
-        }
+        newState.registers[dest] = mask16(result);
         // DEC doesn't affect CF
         const oldCF = newState.registers.FLAGS & FLAG_CF;
-        const normalizedResult = width === 8 ? mask8(result) : result;
-        newState.registers.FLAGS = (setFlagsSub(a, 1, normalizedResult) & ~FLAG_CF) | oldCF;
+        newState.registers.FLAGS = (setFlagsSub(a, 1, result) & ~FLAG_CF) | oldCF;
         newState.registers.IP++;
         break;
       }
       
       case 'PUSH': {
-        const srcReg = parseRegisterOperand(operands[0]);
+        const srcReg = parseRegister(operands[0]);
         const srcMem = parseMemoryOperand(operands[0], newState.registers);
         if (!srcReg && srcMem === null) throw new Error(`Invalid source: ${operands[0]}`);
 
-        const value = srcReg ? readRegisterValue(srcReg, newState.registers) : readMemoryValue(newState, srcMem as MemoryOperand);
+        const value = srcReg ? newState.registers[srcReg] : readWord(newState, srcMem as number);
         const nextSp = newState.registers.SP - 2;
         if (nextSp < 0) throw new Error('Stack overflow');
         newState.registers.SP = nextSp;
@@ -902,7 +700,7 @@ export function executeInstruction(
       }
       
       case 'POP': {
-        const destReg = parseRegisterOperand(operands[0]);
+        const destReg = parseRegister(operands[0]);
         const destMem = parseMemoryOperand(operands[0], newState.registers);
         if (!destReg && destMem === null) throw new Error(`Invalid destination: ${operands[0]}`);
 
@@ -912,9 +710,9 @@ export function executeInstruction(
         }
         const val = readWord(newState, sp);
         if (destReg) {
-          writeRegisterValue(destReg, newState.registers, val);
+          newState.registers[destReg] = val;
         } else if (destMem !== null) {
-          writeMemoryValue(newState, destMem, val);
+          writeWord(newState, destMem, val);
         }
         newState.registers.SP += 2;
         newState.registers.IP++;
@@ -947,26 +745,6 @@ export function executeInstruction(
           throw new Error('INT requires vector operand');
         }
 
-        const vector = parseImmediate(operands[0]);
-        if (vector === 0x03 || vector === 0x20) {
-          newState.halted = true;
-          newState.registers.IP += 1;
-          break;
-        }
-
-        if (vector === 0x21) {
-          const ah = readRegisterValue({ width: 8, register: 'AX', part: 'high' }, newState.registers);
-          if (ah === 0x4C) {
-            newState.halted = true;
-            newState.registers.IP += 1;
-            break;
-          }
-          if (ah === 0x02 || ah === 0x09) {
-            newState.registers.IP += 1;
-            break;
-          }
-        }
-
         const target = resolveInterruptTarget(operands[0], labels, newState);
 
         const pushSp1 = newState.registers.SP - 2;
@@ -995,12 +773,12 @@ export function executeInstruction(
       }
 
       case 'IN': {
-        const dest = parseRegisterOperand(operands[0]);
+        const dest = parseRegister(operands[0]);
         if (!dest) throw new Error(`Invalid destination register: ${operands[0]}`);
         const portValue = parseImmediate(operands[1]);
         if (portValue === null) throw new Error(`Invalid input port: ${operands[1]}`);
         const portAddress = getPortAddress(portValue);
-        writeRegisterValue(dest, newState.registers, readWord(newState, portAddress));
+        newState.registers[dest] = readWord(newState, portAddress);
         newState.registers.IP++;
         break;
       }
@@ -1008,10 +786,10 @@ export function executeInstruction(
       case 'OUTP': {
         const portValue = parseImmediate(operands[0]);
         if (portValue === null) throw new Error(`Invalid output port: ${operands[0]}`);
-        const src = parseRegisterOperand(operands[1]);
+        const src = parseRegister(operands[1]);
         if (!src) throw new Error(`Invalid source register: ${operands[1]}`);
         const portAddress = getPortAddress(portValue);
-        writeWord(newState, portAddress, readRegisterValue(src, newState.registers));
+        writeWord(newState, portAddress, newState.registers[src]);
         newState.registers.IP++;
         break;
       }
@@ -1248,66 +1026,14 @@ export interface ProgramOutput {
   value: number;
 }
 
-/**
- * What one instruction outputs, according to the emulator.
- *
- * Exported because the debugger needs the same answer and had a second, weaker
- * copy of it: one that knew about `OUT` and not about `INT 21h`. That left a
- * program printing correctly when the lab ran it to completion and printing
- * nothing when a person stepped through it, which is the mode someone uses when
- * they want to watch a program. One function, asked by both.
- *
- * `OUT`/`OUTC` take a register operand and yield its value -- a `number` for
- * `OUT`, a `char` for `OUTC` -- and `INT 21h` yields a character for AH=02h and
- * the `$`-terminated string at DS:DX for AH=09h.
- */
-export function captureProgramOutput(state: CPUState, instruction: Instruction): ProgramOutput[] {
-  const opcode = instruction.opcode.toUpperCase();
-  const operand = instruction.operands[0] ?? '';
-  const register = parseRegisterOperand(operand);
-
-  if ((opcode === 'OUT' || opcode === 'OUTC') && register) {
-    const value = readRegisterValue(register, state.registers);
-    return [{ type: opcode === 'OUT' ? 'number' : 'char', value }];
-  }
-
-  if (opcode === 'INT') {
-    const vector = parseImmediate(instruction.operands[0] ?? '');
-    if (vector === 0x21) {
-      const ah = readRegisterValue({ width: 8, register: 'AX', part: 'high' }, state.registers);
-      if (ah === 0x02) {
-        const dl = readRegisterValue({ width: 8, register: 'DX', part: 'low' }, state.registers);
-        return [{ type: 'char', value: dl }];
-      }
-      if (ah === 0x09) {
-        const outputs: ProgramOutput[] = [];
-        let address = state.registers.DX & WORD_MASK;
-        while (address >= 0 && address < state.memory.length) {
-          const value = state.memory[address];
-          if (value === 0x24) {
-            break;
-          }
-          outputs.push({ type: 'char', value });
-          address += 1;
-        }
-        return outputs;
-      }
-    }
-  }
-
-  return [];
-}
-
 export function runProgram(
   program: AssembledProgram,
-  maxSteps: number = 10000,
-  inputValues: number[] = []
+  maxSteps: number = 10000
 ): { finalState: CPUState; history: CPUState[]; output: ProgramOutput[] } {
-  let state = createInitialState(program.initialMemory);
+  let state = createInitialState();
   const history: CPUState[] = [state];
   const output: ProgramOutput[] = [];
   let steps = 0;
-  let inputIndex = 0;
   
   while (!state.halted && steps < maxSteps) {
     const ip = state.registers.IP;
@@ -1318,25 +1044,21 @@ export function runProgram(
     }
     
     const instruction = program.instructions[ip];
-    let preparedState = state;
-
-    if (instruction.opcode.toUpperCase() === 'IN') {
-      const portOperand = instruction.operands[1];
-      const parsedPort = portOperand ? parseImmediate(portOperand) : null;
-      if (parsedPort !== null && inputIndex < inputValues.length) {
-        preparedState = {
-          ...state,
-          memory: new Uint8Array(state.memory),
-        };
-        writeWord(preparedState, getPortAddress(parsedPort), inputValues[inputIndex]);
-        inputIndex++;
+    
+    // Check for OUT/OUTC instruction to capture output
+    if (instruction.opcode.toUpperCase() === 'OUT') {
+      const reg = parseRegister(instruction.operands[0]);
+      if (reg) {
+        output.push({ type: 'number', value: state.registers[reg] });
+      }
+    } else if (instruction.opcode.toUpperCase() === 'OUTC') {
+      const reg = parseRegister(instruction.operands[0]);
+      if (reg) {
+        output.push({ type: 'char', value: state.registers[reg] & 0xFF });
       }
     }
     
-    // Check for OUT/OUTC instruction to capture output
-    output.push(...captureProgramOutput(preparedState, instruction));
-    
-    state = executeInstruction(preparedState, instruction, program.labels);
+    state = executeInstruction(state, instruction, program.labels);
     history.push(state);
     steps++;
   }

@@ -7,7 +7,7 @@ import {
   SnapshotComparison,
 } from '@/lab/types';
 
-const REGISTER_NAMES: (keyof Registers)[] = ['AX', 'BX', 'CX', 'DX', 'CS', 'DS', 'ES', 'SS', 'SI', 'DI', 'SP', 'BP', 'IP', 'FLAGS'];
+const REGISTER_NAMES: (keyof Registers)[] = ['AX', 'BX', 'CX', 'DX', 'SI', 'DI', 'SP', 'BP', 'IP', 'FLAGS'];
 const FLAG_NAMES: Array<'CF' | 'PF' | 'AF' | 'ZF' | 'SF' | 'OF'> = ['CF', 'PF', 'AF', 'ZF', 'SF', 'OF'];
 
 function cloneOutput(output: ProgramOutput[]): ProgramOutput[] {

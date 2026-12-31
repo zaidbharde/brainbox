@@ -5,10 +5,6 @@ export interface Registers {
   BX: number;
   CX: number;
   DX: number;
-  CS: number;
-  DS: number;
-  ES: number;
-  SS: number;
   SI: number;  // Source Index
   DI: number;  // Destination Index
   SP: number;  // Stack Pointer
@@ -43,7 +39,6 @@ export interface Instruction {
 export interface AssembledProgram {
   bytecode: number[];
   labels: Map<string, number>;
-  initialMemory: Uint8Array;
   instructions: Instruction[];
   errors: CompilerError[];
 }

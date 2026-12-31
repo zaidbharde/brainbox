@@ -1,13 +1,31 @@
-import { captureProgramOutput, executeInstruction, getFlags, parseImmediate, parseRegister } from '@/emulator/cpu';
+import { executeInstruction, getFlags, parseImmediate, parseRegister, ProgramOutput } from '@/emulator/cpu';
 import { CPUState, Instruction, Registers } from '@/types/cpu';
 import { estimateInstructionCycles } from '@/lab/performance';
 import { ExecuteStepParams, StepDiagnostics } from '@/lab/types';
 
 const FLAG_NAMES: Array<'CF' | 'PF' | 'AF' | 'ZF' | 'SF' | 'OF'> = ['CF', 'PF', 'AF', 'ZF', 'SF', 'OF'];
-const REGISTER_NAMES: (keyof Registers)[] = ['AX', 'BX', 'CX', 'DX', 'CS', 'DS', 'ES', 'SS', 'SI', 'DI', 'SP', 'BP', 'IP', 'FLAGS'];
+const REGISTER_NAMES: (keyof Registers)[] = ['AX', 'BX', 'CX', 'DX', 'SI', 'DI', 'SP', 'BP', 'IP', 'FLAGS'];
 const MAX_MEMORY_WORD_CHANGES = 24;
 const MEMORY_SIZE = 4096;
 
+function captureInstructionOutput(state: CPUState, instruction: Instruction): ProgramOutput[] {
+  const opcode = instruction.opcode.toUpperCase();
+  if (opcode !== 'OUT' && opcode !== 'OUTC') {
+    return [];
+  }
+
+  const target = instruction.operands[0] ?? '';
+  const register = parseRegister(target);
+  if (!register) {
+    return [];
+  }
+
+  if (opcode === 'OUT') {
+    return [{ type: 'number', value: state.registers[register] }];
+  }
+
+  return [{ type: 'char', value: state.registers[register] & 0xff }];
+}
 
 function diffRegisters(previous: Registers, next: Registers): (keyof Registers)[] {
   return REGISTER_NAMES.filter((registerName) => previous[registerName] !== next[registerName]);
@@ -49,7 +67,7 @@ function formatInstruction(instruction: Instruction): string {
 
 function parseMemoryOperand(operand: string, registers: Registers): number | null {
   const trimmed = operand.trim();
-  const match = trimmed.match(/^(?:(?:BYTE|WORD)\s+PTR\s+)?\[(.+)\]$/i);
+  const match = trimmed.match(/^\[(.+)\]$/);
   if (!match) return null;
 
   const inner = match[1].replace(/\s+/g, '');
@@ -174,7 +192,7 @@ export function executeStepWithDiagnostics({
   stepStartedAtMs,
 }: ExecuteStepParams): StepDiagnostics {
   const memoryAccesses = detectMemoryAccesses(state, instruction);
-  const output = captureProgramOutput(state, instruction);
+  const output = captureInstructionOutput(state, instruction);
   const nextState = executeInstruction(state, instruction, labels);
   const changedRegisters = diffRegisters(state.registers, nextState.registers);
   const changedFlags = diffFlags(state.registers.FLAGS, nextState.registers.FLAGS);

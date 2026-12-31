@@ -162,27 +162,6 @@ textarea.code-editor {
   animation: pulse-slow 3s ease-in-out infinite;
 }
 
-@keyframes light-pulse-breathe {
-  0%,
-  100% {
-    opacity: 0.16;
-    transform: scale(0.92) translate3d(0, 0, 0);
-  }
-  50% {
-    opacity: 0.34;
-    transform: scale(1.06) translate3d(0, -4px, 0);
-  }
-}
-
-.light-pulse-orb {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  animation: light-pulse-breathe 9s ease-in-out infinite;
-  will-change: transform, opacity;
-  transform: translate3d(0, 0, 0);
-}
-
 @keyframes float {
   0%,
   100% {

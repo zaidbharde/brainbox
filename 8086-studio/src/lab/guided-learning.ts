@@ -1,4 +1,5 @@
-import { GuidedLearningContent, InstructionInspectorData, InstructionParts } from '@/lab/types';
+import { Instruction } from '@/types/cpu';
+import { GuidedLearningContent, InstructionInspectorData } from '@/lab/types';
 
 interface TutorialCheckpoint {
   maxStep: number;
@@ -59,7 +60,7 @@ function resolveTutorialCheckpoint(activeDemoId: string | null, stepNumber: numb
 }
 
 export function buildGuidedLearningContent(
-  instruction: InstructionParts | null | undefined,
+  instruction: Instruction | null | undefined,
   inspector: InstructionInspectorData | null,
   stepNumber: number,
   activeDemoId: string | null

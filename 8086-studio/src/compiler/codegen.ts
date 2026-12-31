@@ -48,7 +48,7 @@ export function generateCode(ast: ASTNode): { assembly: string; errors: Compiler
 }
 
 function collectSymbols(node: ASTNode, ctx: CodeGenContext): void {
-  if (node.type === 'VarDecl' || node.type === 'Assignment' || node.type === 'Input') {
+  if (node.type === 'VarDecl' || node.type === 'Assignment') {
     const name = node.value as string;
     if (!ctx.symbols.variables.has(name)) {
       ctx.symbols.variables.set(name, {

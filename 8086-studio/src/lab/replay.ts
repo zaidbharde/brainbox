@@ -4,7 +4,7 @@ import { ExecutionSnapshot, ReplaySession, SavedSnapshot, TraceEntry } from '@/l
 
 const REPLAY_VERSION = '1.0.0';
 const DEFAULT_MEMORY_SIZE = 4096;
-const REGISTER_NAMES: Array<keyof Registers> = ['AX', 'BX', 'CX', 'DX', 'CS', 'DS', 'ES', 'SS', 'SI', 'DI', 'SP', 'BP', 'IP', 'FLAGS'];
+const REGISTER_NAMES: Array<keyof Registers> = ['AX', 'BX', 'CX', 'DX', 'SI', 'DI', 'SP', 'BP', 'IP', 'FLAGS'];
 
 function asNumber(value: unknown, fallback: number = 0): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback;

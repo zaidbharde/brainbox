@@ -1,5 +1,6 @@
 import { parseImmediate, parseRegister } from '@/emulator/cpu';
-import { InstructionInspectorData, InstructionParts, TraceEntry } from '@/lab/types';
+import { Instruction } from '@/types/cpu';
+import { InstructionInspectorData, TraceEntry } from '@/lab/types';
 
 interface OpcodeDescriptor {
   category: string;
@@ -221,7 +222,7 @@ function getDescriptor(opcode: string): OpcodeDescriptor {
   };
 }
 
-function getVirtualEncoding(opcode: string, operands: readonly string[]): { hex: string; binary: string } {
+function getVirtualEncoding(opcode: string, operands: string[]): { hex: string; binary: string } {
   const opcodeByte = OPCODE_TO_BYTE[opcode] ?? 0x3F;
   const bytes = [opcodeByte, ...operands.map(encodeOperandVirtual)];
   return {
@@ -231,7 +232,7 @@ function getVirtualEncoding(opcode: string, operands: readonly string[]): { hex:
 }
 
 export function buildInstructionInspectorData(
-  instruction: InstructionParts | null | undefined,
+  instruction: Instruction | null | undefined,
   lastTraceEntry: TraceEntry | null
 ): InstructionInspectorData | null {
   if (!instruction) {
@@ -244,7 +245,7 @@ export function buildInstructionInspectorData(
 
   return {
     opcode,
-    operands: [...instruction.operands],
+    operands: instruction.operands,
     category: descriptor.category,
     summary: descriptor.summary,
     educationalNote: descriptor.educationalNote,

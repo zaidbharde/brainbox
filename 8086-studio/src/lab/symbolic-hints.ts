@@ -1,7 +1,6 @@
-import { CPUState } from '@/types/cpu';
-import type { InstructionParts } from '@/lab/types';
+import { CPUState, Instruction } from '@/types/cpu';
 
-function parseInstructionText(instruction: InstructionParts | null | undefined): { opcode: string; operands: string[] } | null {
+function parseInstructionText(instruction: Instruction | null | undefined): { opcode: string; operands: string[] } | null {
   if (!instruction) {
     return null;
   }
@@ -12,7 +11,7 @@ function parseInstructionText(instruction: InstructionParts | null | undefined):
 }
 
 export function buildSymbolicHints(
-  instruction: InstructionParts | null | undefined,
+  instruction: Instruction | null | undefined,
   state: CPUState
 ): string[] {
   const parsed = parseInstructionText(instruction);

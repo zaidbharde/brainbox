@@ -33,7 +33,6 @@ export function SnapshotManager({
         variant="secondary"
         size="sm"
         onClick={onSaveCurrent}
-        className="w-full justify-center whitespace-normal text-center"
         icon={<Save className="w-4 h-4" />}
       >
         Save Current CPU Snapshot
@@ -46,7 +45,7 @@ export function SnapshotManager({
         {snapshots.map((snapshot) => (
           <div key={snapshot.id} className="rounded-lg border border-[#1f2b29] bg-[#0f1716] p-2">
             <div className="flex items-center justify-between mb-1">
-              <span className="min-w-0 pr-2 text-xs font-semibold text-white truncate">{snapshot.label}</span>
+              <span className="text-xs font-semibold text-white">{snapshot.label}</span>
               <span className="text-[11px] text-gray-500">
                 {new Date(snapshot.createdAtMs).toLocaleTimeString()}
               </span>

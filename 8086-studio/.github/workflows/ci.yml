@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run unit tests
+        run: npm test
+      - name: Type-check application and tests
+        run: npm run typecheck
+      - name: Build production app
+        run: npm run build
+      - name: Smoke-test production preview
+        run: |
+          preview_log="$(mktemp)"
+          ./node_modules/.bin/vite preview --host 127.0.0.1 --port 4173 --strictPort >"$preview_log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true; rm -f "$preview_log" /tmp/x86-studio-preview.html' EXIT
+
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ -o /tmp/x86-studio-preview.html; then
+              break
+            fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then
+              cat "$preview_log"
+              exit 1
+            fi
+            sleep 1
+          done
+
+          test -s /tmp/x86-studio-preview.html
+          grep -Fq '<title>x86 Studio - Virtual 8086 Programming IDE</title>' /tmp/x86-studio-preview.html
+          grep -Fq 'id="root"' /tmp/x86-studio-preview.html
+          rm -f /tmp/x86-studio-preview.html
