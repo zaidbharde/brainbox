@@ -11,7 +11,7 @@ import {
 } from './systemRunner.js';
 import { writeTurboCompatHeaders } from './turboCompatHeaders.js';
 
-const WINLIBS_BIN = 'C:\\Users\\skaif\\Downloads\\BrainBox (2)\\winlibs-gcc\\mingw64\\bin';
+const WINLIBS_BIN = 'C:\\Users\\skaif\\AppData\\Local\\Microsoft\\WinGet\\Packages\\BrechtSanders.WinLibs.POSIX.UCRT_Microsoft.Winget.Source_8wekyb3d8bbwe\\mingw64\\bin';
 
 export async function runC({ code, stdin = '' }) {
   const compiler = await pickAvailableCommand([
