@@ -1,4 +1,4 @@
-import { ArrowRight, Binary, Braces, Cpu, ServerCog, Smartphone, TerminalSquare } from 'lucide-react';
+import { ArrowRight, Binary, Braces, Cpu, Laptop, ServerCog, Smartphone, TerminalSquare } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
@@ -33,6 +33,11 @@ const features = [
     icon: <Binary className="h-5 w-5" />,
     title: 'Engineering-first UX',
     body: 'Focused coding UX with grid-driven layouts and IDE-level ergonomics.',
+  },
+  {
+    icon: <Laptop className="h-5 w-5" />,
+    title: 'Turbo C++ Graphics Lab',
+    body: 'Browser-based Turbo C++ graphics emulator with canvas rendering and BGI-compatible API.',
   },
 ];
 
@@ -138,6 +143,12 @@ export default function Landing() {
                 className="brainbox-cta-button brainbox-cta-octave"
               >
                 📈 MATLAB Lab
+              </Link>
+              <Link
+                to="/turbo-c"
+                className="brainbox-cta-button brainbox-cta-turbo"
+              >
+                💻 Turbo C++ Lab
               </Link>
             </div>
           </div>
