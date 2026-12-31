@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Editor from '@monaco-editor/react';
 import { FolderOpen, Play, RotateCcw, Save, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { apiUrl } from '../src/config';
 import {
   clearGraphicsCanvas,
