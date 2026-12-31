@@ -1335,46 +1335,46 @@ export default function TurboC() {
   }, []);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#0f172a] text-slate-100">
-      <div className="mx-auto flex h-full w-full max-w-[1750px] flex-col px-4 py-4 sm:px-6">
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-200/20 bg-white/5 px-4 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur">
-          <div className="flex items-center gap-3">
-            <MonitorCog className="h-5 w-5 text-cyan-200" />
-            <h1 className="text-lg font-semibold text-white">Turbo C++ Lab</h1>
+    <div className="h-screen w-screen overflow-hidden bg-[#0f172a] text-slate-100 flex flex-col">
+      <div className="mx-auto flex h-full w-full max-w-[1750px] flex-col px-3 py-2 sm:px-6 sm:py-4 overflow-hidden">
+        <header className="mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 rounded-2xl border border-cyan-200/20 bg-white/5 px-3 py-2 sm:px-4 sm:py-3 shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <MonitorCog className="h-4 w-4 sm:h-5 sm:w-5 text-cyan-200" />
+            <h1 className="text-base sm:text-lg font-semibold text-white">Turbo C++ Lab</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={runCode}
               disabled={running}
-              className="inline-flex items-center gap-2 rounded-md border border-cyan-300/55 bg-cyan-300/15 px-3 py-2 text-sm font-medium text-cyan-100 transition hover:bg-cyan-300/25 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-cyan-300/55 bg-cyan-300/15 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm font-medium text-cyan-100 transition hover:bg-cyan-300/25 disabled:opacity-60 flex-1 sm:flex-initial justify-center"
             >
-              <Play className="h-4 w-4" />
+              <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Run C++
             </button>
             <button
               type="button"
               onClick={resetWorkspace}
               disabled={running}
-              className="inline-flex items-center gap-2 rounded-md border border-slate-400/45 bg-slate-400/10 px-3 py-2 text-sm text-slate-100 transition hover:border-slate-300/70 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-400/45 bg-slate-400/10 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-100 transition hover:border-slate-300/70 disabled:opacity-60 flex-1 sm:flex-initial justify-center"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Reset
             </button>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-md border border-slate-500/55 bg-slate-700/25 px-3 py-2 text-sm text-slate-100 transition hover:border-slate-300/70"
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-500/55 bg-slate-700/25 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-100 transition hover:border-slate-300/70 flex-1 sm:flex-initial justify-center"
             >
-              <Home className="h-4 w-4" />
+              <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Home
             </Link>
           </div>
         </header>
 
-        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="grid min-h-0 flex-1 gap-3 sm:gap-4 lg:grid-cols-[1.05fr_0.95fr] overflow-hidden">
           <section className="min-h-0 overflow-hidden rounded-2xl border border-cyan-200/20 bg-white/5 shadow-[0_18px_45px_rgba(0,0,0,0.42)] backdrop-blur">
-            <div className="border-b border-cyan-200/15 bg-black/20 px-4 py-2 text-sm text-slate-300">Turbo C++ Code Editor</div>
-            <div className="h-[calc(100%-41px)] min-h-[360px]">
+            <div className="border-b border-cyan-200/15 bg-black/20 px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300">Turbo C++ Code Editor</div>
+            <div className="h-[calc(100%-41px)] min-h-[280px] sm:min-h-[360px]">
               <Editor
                 height="100%"
                 defaultLanguage="cpp"
@@ -1382,7 +1382,7 @@ export default function TurboC() {
                 theme="vs-dark"
                 onChange={(value) => setCode(value || '')}
                 options={{
-                  fontSize: 15,
+                  fontSize: 13,
                   minimap: { enabled: false },
                   wordWrap: 'on',
                   automaticLayout: true,
@@ -1393,24 +1393,24 @@ export default function TurboC() {
           </section>
 
           <section className="min-h-0 overflow-hidden rounded-2xl border border-cyan-200/20 bg-black shadow-[0_24px_55px_rgba(0,0,0,0.55)]">
-            <div className="border-b border-cyan-200/20 bg-[#020816] px-4 py-2 text-sm text-cyan-100">
+            <div className="border-b border-cyan-200/20 bg-[#020816] px-3 sm:px-4 py-2 text-xs sm:text-sm text-cyan-100">
               Turbo Screen
             </div>
             <div className="flex h-[calc(100%-41px)] flex-col">
-              <div className="flex-1 items-center justify-center p-3">
+              <div className="flex-1 items-center justify-center p-2 sm:p-3">
                 <canvas
                   ref={screenCanvasRef}
                   width={CANVAS_WIDTH}
                   height={CANVAS_HEIGHT}
-                  className="h-full w-full rounded border border-cyan-200/20 bg-black"
+                  className="h-full w-full rounded border border-cyan-200/20 bg-black object-contain max-h-[40vh] sm:max-h-full"
                 />
               </div>
 
-              <div className="border-t border-cyan-200/20 bg-[#020816] px-4 py-3 font-mono text-sm text-slate-100">
+              <div className="border-t border-cyan-200/20 bg-[#020816] px-3 sm:px-4 py-2 sm:py-3 font-mono text-xs sm:text-sm text-slate-100">
                 <p className="mb-2 text-xs uppercase tracking-wide text-cyan-200/85">
                   Output {runMode === 'graphics' ? '(Graphics Mode)' : runMode === 'cpp' ? '(C++ Mode)' : ''}
                 </p>
-                <pre className="max-h-[140px] overflow-auto whitespace-pre-wrap break-words">{output}</pre>
+                <pre className="max-h-[120px] sm:max-h-[140px] overflow-auto whitespace-pre-wrap break-words">{output}</pre>
               </div>
             </div>
           </section>

@@ -98,17 +98,17 @@ export default function Landing() {
             <p className="mx-auto mt-6 max-w-3xl text-xl text-slate-300">
               BrainBox is the main platform to code, compile, and learn systems programming in one place.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               <Link
                 to="/start-coding"
-                className="brainbox-cta-button brainbox-cta-start"
+                className="brainbox-cta-button brainbox-cta-start w-full sm:w-auto"
               >
                 Language Complier
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href={studioUrl}
-                className="brainbox-cta-button brainbox-cta-studio"
+                className="brainbox-cta-button brainbox-cta-studio w-full sm:w-auto"
               >
                 x86 Studio
               </a>
@@ -116,7 +116,7 @@ export default function Landing() {
                 href={androidBoxUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="brainbox-cta-button brainbox-cta-android"
+                className="brainbox-cta-button brainbox-cta-android w-full sm:w-auto"
               >
                 Android Box
               </a>
@@ -124,31 +124,31 @@ export default function Landing() {
                 href={linuxTerminalUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="brainbox-cta-button brainbox-cta-linux"
+                className="brainbox-cta-button brainbox-cta-linux w-full sm:w-auto"
               >
                 🐧 Linux Terminal
               </a>
               <Link
                 to="/python-idle"
-                className="brainbox-cta-button brainbox-cta-python"
+                className="brainbox-cta-button brainbox-cta-python w-full sm:w-auto"
               >
                 🟨 Python IDLE
               </Link>
               <Link
                 to="/sql-lab"
-                className="brainbox-cta-button brainbox-cta-sql"
+                className="brainbox-cta-button brainbox-cta-sql w-full sm:w-auto"
               >
                 🟦 SQL Lab
               </Link>
               <Link
                 to="/octave"
-                className="brainbox-cta-button brainbox-cta-octave"
+                className="brainbox-cta-button brainbox-cta-octave w-full sm:w-auto"
               >
                 📈 MATLAB Lab
               </Link>
               <Link
                 to="/turbo-c"
-                className="brainbox-cta-button brainbox-cta-turbo"
+                className="brainbox-cta-button brainbox-cta-turbo w-full sm:w-auto"
               >
                 💻 Turbo C++ Lab
               </Link>

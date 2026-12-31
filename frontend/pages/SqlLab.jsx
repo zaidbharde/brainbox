@@ -230,51 +230,51 @@ export default function SqlLab() {
   }, [busy, result.success]);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#0a0d14] text-slate-100">
-      <div className="mx-auto flex h-full max-w-[1600px] flex-col px-4 py-4 sm:px-6">
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#2a3346] bg-[#111827] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <Database className="h-5 w-5 text-sky-300" />
-            <h1 className="text-lg font-semibold text-white">SQL Lab (MySQL-Compatible)</h1>
-            <span className="rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1 text-xs text-slate-300">
+    <div className="min-h-screen w-screen overflow-x-hidden bg-[#0a0d14] text-slate-100">
+      <div className="mx-auto flex h-full max-w-[1600px] flex-col px-3 py-2 sm:px-6 sm:py-4 overflow-hidden">
+        <header className="mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 rounded-xl border border-[#2a3346] bg-[#111827] px-3 py-2 sm:px-4 sm:py-3 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Database className="h-4 w-4 sm:h-5 sm:w-5 text-sky-300" />
+            <h1 className="text-base sm:text-lg font-semibold text-white">SQL Lab (MySQL-Compatible)</h1>
+            <span className="rounded-md border border-[#3b4861] bg-[#1a2435] px-1.5 py-0.5 sm:px-2 sm:py-1 text-xs text-slate-300">
               {status}
             </span>
-            <span className="rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1 text-xs text-slate-300">
+            <span className="rounded-md border border-[#3b4861] bg-[#1a2435] px-1.5 py-0.5 sm:px-2 sm:py-1 text-xs text-slate-300">
               SQLite Runtime
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={onRun}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-md border border-sky-300/50 bg-sky-300/15 px-3 py-2 text-sky-100 hover:bg-sky-300/25 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-sky-300/50 bg-sky-300/15 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-sky-100 hover:bg-sky-300/25 disabled:opacity-60 flex-1 sm:flex-initial justify-center"
             >
-              <Play className="h-4 w-4" />
+              <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Run Query
             </button>
             <button
               type="button"
               onClick={onClear}
-              className="inline-flex items-center gap-2 rounded-md border border-[#3b4861] bg-[#1a2435] px-3 py-2 text-slate-200 hover:border-[#55617c]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] flex-1 sm:flex-initial justify-center"
             >
-              <Eraser className="h-4 w-4" />
+              <Eraser className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Clear
             </button>
             <button
               type="button"
               onClick={onShowTables}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-md border border-[#3b4861] bg-[#1a2435] px-3 py-2 text-slate-200 hover:border-[#55617c] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] disabled:opacity-60 flex-1 sm:flex-initial justify-center"
             >
-              <Table2 className="h-4 w-4" />
+              <Table2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Show Tables
             </button>
             <button
               type="button"
               onClick={onDescribeTable}
               disabled={busy}
-              className="rounded-md border border-[#3b4861] bg-[#1a2435] px-3 py-2 text-slate-200 hover:border-[#55617c] disabled:opacity-60"
+              className="rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] disabled:opacity-60 flex-1 sm:flex-initial justify-center"
             >
               Describe Table
             </button>
@@ -282,24 +282,24 @@ export default function SqlLab() {
               type="button"
               onClick={onResetDb}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-md border border-rose-400/50 bg-rose-900/25 px-3 py-2 text-rose-100 hover:border-rose-300 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/50 bg-rose-900/25 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-rose-100 hover:border-rose-300 disabled:opacity-60 flex-1 sm:flex-initial justify-center"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Reset Database
             </button>
             <Link
               to="/"
-              className="rounded-md border border-[#3b4861] bg-[#1a2435] px-3 py-2 text-slate-200 hover:border-[#55617c]"
+              className="rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] flex-1 sm:flex-initial justify-center"
             >
               Home
             </Link>
           </div>
         </header>
 
-        <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="grid min-h-0 flex-1 gap-3 sm:gap-4 lg:grid-cols-[1.1fr_0.9fr] overflow-hidden">
           <section className="min-h-0 overflow-hidden rounded-xl border border-[#2a3346] bg-[#0f1624]">
-            <div className="border-b border-[#273148] px-4 py-2 text-sm text-slate-300">SQL Editor</div>
-            <div className="h-[calc(100%-41px)] min-h-[320px]">
+            <div className="border-b border-[#273148] px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300">SQL Editor</div>
+            <div className="h-[calc(100%-41px)] min-h-[240px] sm:min-h-[320px]">
               <Editor
                 height="100%"
                 defaultLanguage="sql"
@@ -309,7 +309,7 @@ export default function SqlLab() {
                 }}
                 theme="vs-dark"
                 options={{
-                  fontSize: 14,
+                  fontSize: 13,
                   minimap: { enabled: false },
                   wordWrap: 'on',
                   automaticLayout: true,
@@ -320,8 +320,8 @@ export default function SqlLab() {
           </section>
 
           <section className="min-h-0 overflow-hidden rounded-xl border border-[#2a3346] bg-[#0f1624]">
-            <div className="border-b border-[#273148] px-4 py-2 text-sm text-slate-300">Query Output</div>
-            <div className="h-[calc(100%-41px)] overflow-auto p-4 font-mono text-sm">
+            <div className="border-b border-[#273148] px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300">Query Output</div>
+            <div className="h-[calc(100%-41px)] overflow-auto p-3 sm:p-4 font-mono text-sm">
               {statementFeedback.length > 0 ? (
                 <div className="mb-3 rounded-md border border-emerald-500/35 bg-emerald-900/20 p-3">
                   {statementFeedback.map((item) => (
@@ -359,11 +359,11 @@ export default function SqlLab() {
                     <p className="text-slate-400">No rows returned.</p>
                   ) : (
                     <div className="overflow-auto rounded-md border border-[#32415a]">
-                      <table className="min-w-full border-collapse">
+                      <table className="min-w-full border-collapse text-xs sm:text-sm">
                         <thead className="bg-[#192338]">
                           <tr>
                             {result.columns.map((column) => (
-                              <th key={column} className="border-b border-[#2e3c55] px-3 py-2 text-left text-xs uppercase tracking-wide text-slate-300">
+                              <th key={column} className="border-b border-[#2e3c55] px-2 sm:px-3 py-1 sm:py-2 text-left uppercase tracking-wide text-slate-300">
                                 {column}
                               </th>
                             ))}
@@ -373,7 +373,7 @@ export default function SqlLab() {
                           {result.rows.map((row, index) => (
                             <tr key={`row-${index}`} className="odd:bg-[#111a2a] even:bg-[#0f1624]">
                               {result.columns.map((column) => (
-                                <td key={`${index}-${column}`} className="border-b border-[#273148] px-3 py-2 text-slate-100">
+                                <td key={`${index}-${column}`} className="border-b border-[#273148] px-2 sm:px-3 py-1 sm:py-2 text-slate-100">
                                   {row[column] === null ? <span className="text-slate-500">NULL</span> : String(row[column])}
                                 </td>
                               ))}

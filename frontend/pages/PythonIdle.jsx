@@ -185,45 +185,45 @@ fetch(apiUrl('/api/python-idle/exit'), {
   }, [busy, connecting, sessionId]);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#06070a] text-slate-100">
-      <div className="mx-auto flex h-full w-full max-w-7xl flex-col px-4 py-5 sm:px-6">
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#293244] bg-[#0b0f17] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <TerminalSquare className="h-5 w-5 text-amber-300" />
-            <h1 className="text-lg font-semibold text-white">Python Interactive (IDLE Mode)</h1>
-            <span className="ml-2 rounded-md border border-[#3d4a61] bg-[#151d2a] px-2 py-1 text-xs text-slate-300">
+    <div className="min-h-screen w-screen overflow-x-hidden bg-[#06070a] text-slate-100">
+      <div className="mx-auto flex h-full w-full max-w-7xl flex-col px-3 py-2 sm:px-6 sm:py-5 overflow-hidden">
+        <header className="mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 rounded-xl border border-[#293244] bg-[#0b0f17] px-3 py-2 sm:px-4 sm:py-3 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <TerminalSquare className="h-4 w-4 sm:h-5 sm:w-5 text-amber-300" />
+            <h1 className="text-base sm:text-lg font-semibold text-white">Python Interactive (IDLE Mode)</h1>
+            <span className="rounded-md border border-[#3d4a61] bg-[#151d2a] px-1.5 py-0.5 sm:px-2 sm:py-1 text-xs text-slate-300">
               {headerStatus}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setHistory([])}
-              className="inline-flex items-center gap-2 rounded-md border border-[#364257] bg-[#131b29] px-3 py-2 text-slate-100 transition hover:border-[#4f5e78]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#364257] bg-[#131b29] px-2 py-1.5 sm:px-3 sm:py-2 text-slate-100 transition hover:border-[#4f5e78] flex-1 sm:flex-initial justify-center"
             >
-              <Eraser className="h-4 w-4" />
+              <Eraser className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Clear Console
             </button>
             <button
               type="button"
               onClick={restartSession}
               disabled={busy || connecting}
-              className="inline-flex items-center gap-2 rounded-md border border-[#364257] bg-[#131b29] px-3 py-2 text-slate-100 transition hover:border-[#4f5e78] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#364257] bg-[#131b29] px-2 py-1.5 sm:px-3 sm:py-2 text-slate-100 transition hover:border-[#4f5e78] disabled:cursor-not-allowed disabled:opacity-60 flex-1 sm:flex-initial justify-center"
             >
-              <RefreshCw className="h-4 w-4" />
+              <RefreshCw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Restart Session
             </button>
             <button
               type="button"
               onClick={exitSession}
-              className="inline-flex items-center gap-2 rounded-md border border-rose-400/50 bg-rose-950/30 px-3 py-2 text-rose-100 transition hover:border-rose-300"
+              className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/50 bg-rose-950/30 px-2 py-1.5 sm:px-3 sm:py-2 text-rose-100 transition hover:border-rose-300 flex-1 sm:flex-initial justify-center"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Exit
             </button>
             <Link
               to="/"
-              className="rounded-md border border-[#364257] bg-[#131b29] px-3 py-2 text-slate-200 transition hover:border-[#4f5e78]"
+              className="rounded-md border border-[#364257] bg-[#131b29] px-2 py-1.5 sm:px-3 sm:py-2 text-slate-200 transition hover:border-[#4f5e78] flex-1 sm:flex-initial justify-center"
             >
               Home
             </Link>
