@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 
-const studioUrl = import.meta.env.VITE_X86_STUDIO_URL || 'http://localhost:5173';
+const studioUrl = import.meta.env.VITE_X86_STUDIO_URL || '/x86-studio/';
 const androidBoxUrl = '/android-box/index.html';
 const linuxTerminalUrl = import.meta.env.VITE_LINUX_TERMINAL_URL || 'http://localhost:4300';
 

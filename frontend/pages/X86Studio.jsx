@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 
-const studioUrl = import.meta.env.VITE_X86_STUDIO_URL || 'http://localhost:5173';
+const studioUrl = import.meta.env.VITE_X86_STUDIO_URL || '/x86-studio/';
 
 /**
  * Carry `?engine=v2` across from this page to the studio.
