@@ -150,6 +150,7 @@ export function App() {
   const [guidedModeEnabled, setGuidedModeEnabled] = useState(true);
   const [activeDemoId, setActiveDemoId] = useState<string | null>(null);
   const [debugPanelTab, setDebugPanelTab] = useState<DebugPanelTab>('observe');
+  const [debugMobilePane, setDebugMobilePane] = useState<'code' | 'panel'>('code');
   const [debugStatus, setDebugStatus] = useState<string>('Ready');
   const [isStepping, setIsStepping] = useState(false);
   const [watchExpressions, setWatchExpressions] = useState<WatchExpression[]>([]);
@@ -1193,13 +1194,20 @@ export function App() {
           <motion.header 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-between mb-16"
+            className="flex flex-wrap items-center justify-between gap-3 mb-10 sm:mb-16"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#45d1a3] to-[#e0b56a] flex items-center justify-center">
-                <Cpu className="w-6 h-6 text-white" />
+              <a
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#31486d] bg-[#0e1628]/80 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-[#4ed8c9]/60 hover:text-white transition"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                BrainBox
+              </a>
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#45d1a3] to-[#e0b56a] flex items-center justify-center shrink-0">
+                <Cpu className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <span className="text-xl font-bold text-white">x86 Studio</span>
+              <span className="text-lg sm:text-xl font-bold text-white">x86 Studio</span>
             </div>
             <Badge variant="info" dot>v2.1</Badge>
           </motion.header>
@@ -1307,20 +1315,20 @@ export function App() {
     return (
       <div className="app-shell min-h-screen flex flex-col">
         {/* Top Bar */}
-        <div className="topbar-glass h-14 flex items-center justify-between px-4">
-          <div className="flex items-center gap-4">
+        <div className="topbar-glass min-h-14 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <Button variant="ghost" size="sm" onClick={() => setViewMode('home')}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
               Back
             </Button>
-            <div className="h-6 w-px bg-[#31486d]" />
-            <div className="flex items-center gap-2">
-              <Cpu className="w-5 h-5 text-[#45d1a3]" />
-              <span className="font-semibold text-white">High-Level Editor</span>
+            <div className="hidden sm:block h-6 w-px bg-[#31486d]" />
+            <div className="flex items-center gap-2 min-w-0">
+              <Cpu className="w-4 h-4 sm:w-5 sm:h-5 text-[#45d1a3] shrink-0" />
+              <span className="font-semibold text-sm sm:text-base text-white truncate">High-Level Editor</span>
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <Button 
               variant="secondary" 
               size="sm" 
@@ -1350,9 +1358,9 @@ export function App() {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden min-h-0">
           {/* Editor Panel */}
-          <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex-1 flex flex-col min-w-0 min-h-[380px]">
             <Tabs
               tabs={[
                 { id: 'source', label: 'Source', icon: <FileCode className="w-4 h-4" /> },
@@ -1421,7 +1429,7 @@ export function App() {
           </div>
 
           {/* Side Panel */}
-          <div className="side-panel-modern w-80 p-4 overflow-y-auto">
+          <div className="side-panel-modern w-full lg:w-80 border-t lg:border-t-0 lg:border-l border-[#25344f] p-3 sm:p-4 overflow-y-auto shrink-0">
             {/* Compilation Status */}
             {compilationResult && (
               <Card className="mb-4">
@@ -1527,20 +1535,20 @@ print "Hello!"`}</pre>
     return (
       <div className="app-shell min-h-screen flex flex-col">
         {/* Top Bar */}
-        <div className="topbar-glass h-14 flex items-center justify-between px-4">
-          <div className="flex items-center gap-4">
+        <div className="topbar-glass min-h-14 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
             <Button variant="ghost" size="sm" onClick={() => setViewMode('home')}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
               Back
             </Button>
-            <div className="h-6 w-px bg-[#31486d]" />
-            <div className="flex items-center gap-2">
-              <Code2 className="w-5 h-5 text-[#e0b56a]" />
-              <span className="font-semibold text-white">Assembly Editor</span>
+            <div className="hidden sm:block h-6 w-px bg-[#31486d]" />
+            <div className="flex items-center gap-2 min-w-0">
+              <Code2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#e0b56a] shrink-0" />
+              <span className="font-semibold text-sm sm:text-base text-white truncate">Assembly Editor</span>
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <Button 
               variant="success" 
               size="sm" 
@@ -1561,8 +1569,8 @@ print "Hello!"`}</pre>
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 flex overflow-hidden">
-          <div className="flex-1 p-4">
+        <div className="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden min-h-0">
+          <div className="flex-1 p-2 sm:p-4 min-w-0 min-h-[360px]">
             <CodeEditor
               value={asmCode || DEFAULT_ASM}
               onChange={(value) => {
@@ -1574,7 +1582,7 @@ print "Hello!"`}</pre>
             />
           </div>
           
-          <div className="side-panel-modern w-80 p-4 overflow-y-auto">
+          <div className="side-panel-modern w-full lg:w-80 border-t lg:border-t-0 lg:border-l border-[#25344f] p-3 sm:p-4 overflow-y-auto shrink-0">
             <Card className="mb-4">
               <CardHeader title="Output" icon={<Terminal className="w-4 h-4" />} />
               <CardContent>
@@ -1642,23 +1650,23 @@ print "Hello!"`}</pre>
     return (
       <div className="app-shell min-h-screen flex flex-col">
         {/* Top Bar */}
-        <div className="topbar-glass h-14 flex items-center justify-between px-4">
-          <div className="flex items-center gap-4">
+        <div className="topbar-glass min-h-14 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <Button variant="ghost" size="sm" onClick={() => setViewMode(debugOrigin)}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="w-4 h-4 mr-1 sm:mr-2" />
               Back
             </Button>
-            <div className="h-6 w-px bg-[#31486d]" />
-            <div className="flex items-center gap-2">
-              <Bug className="w-5 h-5 text-[#f0b45b]" />
-              <span className="font-semibold text-white">Debugger</span>
+            <div className="hidden sm:block h-6 w-px bg-[#31486d]" />
+            <div className="flex items-center gap-2 min-w-0">
+              <Bug className="w-4 h-4 sm:w-5 sm:h-5 text-[#f0b45b] shrink-0" />
+              <span className="font-semibold text-sm sm:text-base text-white truncate">Debugger</span>
             </div>
             <Badge variant={debugState.halted ? 'error' : isStepping ? 'info' : 'success'} dot>
               {debugState.halted ? 'Halted' : isStepping ? 'Stepping' : isRewound ? 'Time-Travel' : 'Ready'}
             </Badge>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full pb-0.5">
             <Button
               variant="secondary"
               size="sm"
@@ -1714,10 +1722,38 @@ print "Hello!"`}</pre>
           </div>
         </div>
 
+        {/* Mobile view switcher */}
+        <div className="flex lg:hidden border-b border-[#25344f] bg-[#0a101d] px-2 py-1.5 gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setDebugMobilePane('code')}
+            className={cn(
+              'flex-1 min-h-[38px] rounded-lg text-xs font-semibold transition border',
+              debugMobilePane === 'code'
+                ? 'bg-[#38bdf8]/15 border-[#38bdf8]/40 text-[#7dd3fc]'
+                : 'border-transparent text-slate-400 hover:text-white'
+            )}
+          >
+            Instructions & Trace
+          </button>
+          <button
+            type="button"
+            onClick={() => setDebugMobilePane('panel')}
+            className={cn(
+              'flex-1 min-h-[38px] rounded-lg text-xs font-semibold transition border',
+              debugMobilePane === 'panel'
+                ? 'bg-[#38bdf8]/15 border-[#38bdf8]/40 text-[#7dd3fc]'
+                : 'border-transparent text-slate-400 hover:text-white'
+            )}
+          >
+            Registers, Memory & Tools
+          </button>
+        </div>
+
         {/* Main Content */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
           {/* Instructions */}
-          <div className="flex-1 p-4 overflow-hidden flex flex-col gap-4">
+          <div className={cn('flex-1 p-2 sm:p-4 overflow-y-auto lg:overflow-hidden flex flex-col gap-3 sm:gap-4 min-h-0', debugMobilePane !== 'code' && 'hidden lg:flex')}>
             {guidedModeEnabled && (
               <Card className="border-[#45d1a3]/30 bg-[#11312a]">
                 <CardContent>
@@ -1795,7 +1831,7 @@ print "Hello!"`}</pre>
           </div>
 
           {/* Side Panel */}
-          <div className="side-panel-modern w-96 p-4 overflow-y-auto space-y-4">
+          <div className={cn('side-panel-modern w-full lg:w-96 p-3 sm:p-4 overflow-y-auto space-y-4 min-h-0 flex-1 lg:flex-none shrink-0', debugMobilePane !== 'panel' && 'hidden lg:block')}>
             <Tabs
               tabs={[
                 { id: 'observe', label: 'Observe', icon: <Cpu className="w-4 h-4" /> },

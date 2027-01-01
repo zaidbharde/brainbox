@@ -1,37 +1,66 @@
-import { useEffect } from 'react';
+import { ArrowRight, BookOpen, ExternalLink, TerminalSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
-
-const linuxTerminalUrl = import.meta.env.VITE_LINUX_TERMINAL_URL || 'http://localhost:4300';
+import Badge from '../components/ui/Badge';
+import { LINUX_TERMINAL_URL } from '../src/config';
 
 export default function LinuxTerminal() {
-  useEffect(() => {
-    window.open(linuxTerminalUrl, '_blank', 'noopener,noreferrer');
-  }, []);
-
   return (
-    <div className="min-h-screen bg-[#04070d] text-slate-100">
+    <div className="min-h-dvh bg-canvas text-foreground flex flex-col">
       <Header />
-      <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-3xl flex-col items-center justify-center px-6 py-16 text-center">
-        <div className="rounded-2xl border border-border bg-panel/80 p-8 shadow-panel">
-          <h1 className="text-3xl font-semibold text-white">Linux Terminal opens in a new tab</h1>
-          <p className="mt-3 text-slate-300">
-            If the browser blocked the popup, use the button below to open the Linux virtual terminal manually.
+      <main
+        id="main-content"
+        className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 bb-hero-glow bb-grid-bg"
+      >
+        <div className="bb-card w-full max-w-xl p-6 sm:p-8 shadow-panel text-left sm:text-center">
+          <div className="mx-0 sm:mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-lime-400/30 bg-lime-500/15 text-lime-400">
+            <TerminalSquare className="h-7 w-7" />
+          </div>
+          <div className="mt-4 flex sm:justify-center">
+            <Badge tone="emerald" dot>
+              Dedicated Shell Session
+            </Badge>
+          </div>
+          <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-foreground">
+            BrainBox Linux Terminal
+          </h1>
+          <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-muted">
+            Launch an interactive browser-based shell session powered by xterm.js with command history, quick reference, and guided Linux lessons.
           </p>
-          <div className="mt-6 flex items-center justify-center gap-3">
+
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left text-xs text-muted">
+            <div className="rounded-xl border border-border bg-elevated/60 p-3">
+              <p className="font-semibold text-foreground flex items-center gap-1.5">
+                <TerminalSquare className="h-3.5 w-3.5 text-lime-400" />
+                Mobile Key Toolbar
+              </p>
+              <p className="mt-1">Quick Tab, Ctrl+C, Esc, Arrow keys, and Copy/Clear controls.</p>
+            </div>
+            <div className="rounded-xl border border-border bg-elevated/60 p-3">
+              <p className="font-semibold text-foreground flex items-center gap-1.5">
+                <BookOpen className="h-3.5 w-3.5 text-sky-400" />
+                Guided Learning Mode
+              </p>
+              <p className="mt-1">Built-in lessons and quick command cheatsheet inside the shell.</p>
+            </div>
+          </div>
+
+          <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
             <a
-              href={linuxTerminalUrl}
+              href={LINUX_TERMINAL_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center rounded-lg border border-accent/40 bg-[#102136] px-4 py-2 text-sm font-medium text-accent transition hover:border-accent hover:text-white"
+              className="bb-btn-primary inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold"
             >
               Open Linux Terminal
+              <ExternalLink className="h-4 w-4" />
             </a>
             <Link
               to="/"
-              className="inline-flex items-center justify-center rounded-lg border border-border px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
+              className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-border-strong bg-elevated px-5 text-sm font-semibold text-foreground hover:bg-panel transition"
             >
               Back Home
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
