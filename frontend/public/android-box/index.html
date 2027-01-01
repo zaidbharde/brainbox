@@ -370,226 +370,42 @@ body{font-family:var(--font-ui);background:var(--bg-base);color:var(--text-prima
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:3px}
 
-/* ===== MOBILE-FIRST REDESIGN FOR ANDROID BOX ===== */
-#mobile-header,
-#mobile-bottom-nav,
-#mobile-more-menu,
-#side-panel-overlay {
-  display: none;
-}
-
+/* ===== MOBILE RESPONSIVE FOR ANDROID BOX ===== */
 @media (max-width: 768px) {
   :root {
     --sidebar-width: 0px;
-    --toolbar-height: 0px;
-    --menu-height: 0px;
-    --console-height: 0px;
-    --mobile-header-h: 54px;
-    --mobile-nav-h: 60px;
-  }
-
-  html, body {
-    height: 100%;
-    height: 100dvh;
-    width: 100%;
-    overflow: hidden;
-    font-size: 13px;
+    --toolbar-height: auto;
+    --menu-height: auto;
+    --console-height: 120px;
   }
 
   body {
-    display: flex;
-    flex-direction: column;
-    background: #050811;
+    font-size: 12px;
+    overflow: auto;
+    height: auto;
+    min-height: 100vh;
   }
 
-  /* Hide cluttered desktop menubar, toolbar, activity bar & statusbar on mobile */
-  #menubar,
-  #toolbar,
-  #activitybar,
-  #statusbar {
+  #main {
+    flex-direction: column;
+    overflow: visible;
+    height: auto;
+  }
+
+  #activitybar {
     display: none !important;
   }
 
-  /* Dedicated compact mobile top toolbar */
-  #mobile-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    height: var(--mobile-header-h);
-    padding: 0 8px;
-    padding-top: env(safe-area-inset-top);
-    background: rgba(10, 16, 29, 0.96);
-    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    backdrop-filter: blur(12px);
-    flex-shrink: 0;
-    z-index: 600;
-  }
-
-  .mh-left, .mh-right {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    min-width: 0;
-  }
-
-  .mh-left {
-    flex: 1;
-  }
-
-  .mh-btn {
-    min-width: 40px;
-    height: 40px;
-    padding: 0 8px;
-    border-radius: 10px;
-    border: 1px solid transparent;
-    background: transparent;
-    color: #e2e8f0;
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    text-decoration: none;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
-  .mh-btn:active {
-    background: rgba(148, 163, 184, 0.14);
-  }
-
-  .mh-btn-build {
-    background: linear-gradient(135deg, #2563eb, #0ea5e9, #10b981);
-    color: #fff;
-    padding: 0 11px;
-    font-size: 12px;
-    height: 36px;
-    border-radius: 9px;
-  }
-
-  .mh-btn-save {
-    background: rgba(30, 41, 59, 0.9);
-    border-color: rgba(148, 163, 184, 0.22);
-    height: 36px;
-    padding: 0 10px;
-    font-size: 12px;
-    border-radius: 9px;
-  }
-
-  .mh-project {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    cursor: pointer;
-    padding: 2px 4px;
-    border-radius: 8px;
-  }
-
-  .mh-project-name {
-    font-size: 13px;
-    font-weight: 700;
-    color: #f8fafc;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .mh-project-sub {
-    font-size: 10px;
-    color: #34d399;
-    font-family: var(--font-mono);
-    white-space: nowrap;
-  }
-
-  /* Three-dot overflow menu */
-  #mobile-more-menu {
-    position: fixed;
-    top: calc(var(--mobile-header-h) + 6px);
-    right: 8px;
-    width: min(260px, calc(100vw - 16px));
-    background: #0e1628;
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 14px;
-    padding: 6px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    z-index: 1200;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  #mobile-more-menu.open {
-    display: flex;
-  }
-
-  .mm-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 44px;
-    padding: 0 12px;
-    border: none;
-    border-radius: 10px;
-    background: transparent;
-    color: #f1f5f9;
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 500;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .mm-item:active {
-    background: rgba(56, 189, 248, 0.14);
-  }
-
-  .mm-sep {
-    height: 1px;
-    background: rgba(148, 163, 184, 0.14);
-    margin: 4px 6px;
-  }
-
-  .mm-device-row {
-    padding: 8px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .mm-device-row label {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #94a3b8;
-    font-weight: 600;
-  }
-
-  /* Main area fills remaining space above bottom nav */
-  #main {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    position: relative;
-  }
-
-  /* Slide-out File Explorer drawer (stops cleanly above bottom nav) */
   #side-panel {
     position: fixed;
     top: 0;
     left: 0;
-    bottom: var(--mobile-nav-h);
-    z-index: 1100;
-    width: min(300px, 84vw) !important;
-    background: #0a101d;
-    border-right: 1px solid rgba(148, 163, 184, 0.2);
+    bottom: 0;
+    z-index: 1000;
+    width: 280px !important;
     transform: translateX(-100%);
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.6);
+    transition: transform 0.2s ease;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.4);
   }
 
   #side-panel.open {
@@ -597,7 +413,7 @@ body{font-family:var(--font-ui);background:var(--bg-base);color:var(--text-prima
   }
 
   #side-panel.collapsed {
-    transform: translateX(-100%);
+    width: 0 !important;
   }
 
   #side-panel-overlay {
@@ -606,199 +422,226 @@ body{font-family:var(--font-ui);background:var(--bg-base);color:var(--text-prima
     top: 0;
     left: 0;
     right: 0;
-    bottom: var(--mobile-nav-h);
-    background: rgba(2, 6, 23, 0.65);
-    backdrop-filter: blur(2px);
-    z-index: 1050;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 999;
   }
 
   #side-panel-overlay.open {
     display: block;
   }
 
-  .tree-item {
-    min-height: 40px;
-    font-size: 13px;
+  #menubar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 6px 8px;
+    gap: 4px;
+    min-height: 50px;
   }
 
-  /* Full-width mobile editor area */
-  #editor-area {
-    flex: 1;
-    min-height: 0;
-    min-width: 0;
+  .menu-item {
+    padding: 6px 10px;
+    font-size: 11px;
+    min-height: 32px;
     display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    align-items: center;
   }
 
-  #tab-bar {
-    height: 38px;
-    padding: 0 6px;
-    background: #0a101d;
-    overflow-x: auto;
-    flex-wrap: nowrap;
-    scrollbar-width: none;
+  .dropdown {
+    left: 0 !important;
+    right: auto !important;
+    min-width: 200px;
+    max-width: calc(100vw - 16px);
   }
 
-  #tab-bar::-webkit-scrollbar {
+  #toolbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 6px 8px;
+    gap: 4px;
+    min-height: 44px;
+  }
+
+  .logo-text {
     display: none;
   }
 
-  .tab {
-    height: 32px;
-    padding: 0 10px;
-    font-size: 12px;
+  .logo {
+    margin-right: 8px;
   }
 
-  .editor-container {
-    flex: 1;
-    min-height: 0;
-    overflow: hidden;
+  .tsep {
+    display: none;
   }
 
-  #editor-wrapper {
+  .btn {
+    padding: 6px 10px;
+    font-size: 11px;
+    min-height: 36px;
+  }
+
+  .toolbar-right {
+    margin-left: 0;
     width: 100%;
-    height: 100%;
-    min-height: 0;
+    order: 3;
+    justify-content: space-between;
+    margin-top: 6px;
   }
 
-  #editor-wrapper-split,
-  .split-handle {
-    display: none !important;
+  .project-chip {
+    display: none;
   }
 
-  /* Expandable bottom sheet for Build / Logcat / Problems / Terminal */
+  #device-select {
+    min-width: 0;
+    flex: 1;
+    max-width: 140px;
+  }
+
+  .sync-badge {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  #editor-area {
+    min-width: 0;
+    overflow: visible;
+    height: auto;
+  }
+
+  #tab-bar {
+    height: auto;
+    min-height: 34px;
+    padding: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    height: 28px;
+    padding: 0 8px;
+    font-size: 10px;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .tab-close {
+    width: 12px;
+    height: 12px;
+    font-size: 9px;
+  }
+
+  .editor-toolbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+
+  .et-label {
+    display: none;
+  }
+
+  #editor-wrapper, #editor-wrapper-split {
+    min-height: 300px;
+  }
+
   #console-panel {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--mobile-nav-h);
-    height: 46dvh;
-    max-height: calc(100dvh - var(--mobile-header-h) - var(--mobile-nav-h) - 16px);
-    z-index: 700;
-    background: #0a101d;
-    border-top: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 16px 16px 0 0;
-    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.55);
-    transform: translateY(115%);
-    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), height 220ms ease;
-    pointer-events: none;
-  }
-
-  #console-panel.mobile-open {
-    transform: translateY(0);
-    pointer-events: auto;
-  }
-
-  #console-panel.mobile-expanded {
-    height: calc(100dvh - var(--mobile-header-h) - var(--mobile-nav-h) - 24px);
+    position: relative;
+    height: auto;
+    max-height: 200px;
   }
 
   #console-panel.collapsed {
-    height: 46dvh;
-  }
-
-  .console-tabs {
-    height: 44px;
-    padding: 0 8px;
-    overflow-x: auto;
+    height: 24px;
   }
 
   .console-tab {
-    padding: 10px 10px;
-    font-size: 12px;
+    padding: 4px 8px;
+    font-size: 10px;
   }
 
   #console-output {
-    font-size: 11.5px;
-    padding: 8px 12px;
-    flex: 1;
-    max-height: none;
-  }
-
-  /* Mobile bottom navigation bar */
-  #mobile-bottom-nav {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    align-items: center;
-    height: var(--mobile-nav-h);
-    padding-bottom: env(safe-area-inset-bottom);
-    background: rgba(10, 16, 29, 0.98);
-    border-top: 1px solid rgba(148, 163, 184, 0.16);
-    flex-shrink: 0;
-    z-index: 800;
-  }
-
-  .mbn-btn {
-    height: 100%;
-    border: none;
-    background: transparent;
-    color: #94a3b8;
-    font-family: var(--font-ui);
+    max-height: 160px;
     font-size: 10px;
-    font-weight: 600;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    cursor: pointer;
-    transition: color 140ms ease;
-    position: relative;
+    padding: 4px 8px;
   }
 
-  .mbn-btn .mbn-icon {
-    font-size: 17px;
-    line-height: 1;
+  #statusbar {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: 9px;
   }
 
-  .mbn-btn.active {
-    color: #38bdf8;
+  .status-item {
+    padding: 2px 4px;
+    font-size: 9px;
   }
 
-  .mbn-btn.active::before {
-    content: '';
-    position: absolute;
+  #preview-panel {
+    position: fixed;
     top: 0;
-    left: 22%;
-    right: 22%;
-    height: 2px;
-    border-radius: 0 0 2px 2px;
-    background: #38bdf8;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2000;
+    background: var(--bg-base);
+    display: none !important;
+    flex-direction: column;
   }
 
-  /* Responsive modals on phones */
-  .modal {
-    width: calc(100vw - 20px) !important;
-    min-width: 0 !important;
-    max-width: 480px !important;
-    max-height: 88dvh !important;
-    overflow-y: auto !important;
-  }
-
-  .build-modal {
-    padding: 22px 18px !important;
-    min-width: 0 !important;
-  }
-
-  .settings-modal {
-    flex-direction: column !important;
-  }
-
-  .settings-sidebar {
-    width: 100% !important;
+  #preview-panel.open {
     display: flex !important;
-    flex-direction: row !important;
-    overflow-x: auto !important;
-    border-right: none !important;
-    border-bottom: 1px solid var(--border);
+  }
+
+  .phone-frame.portrait {
+    width: 90vw !important;
+    max-width: 320px !important;
+    min-height: 500px !important;
+  }
+
+  .phone-frame.landscape {
+    width: 80vh !important;
+    height: 40vh !important;
+    max-width: 90vw !important;
+  }
+
+  .phone-screen {
+    min-height: 400px !important;
   }
 }
 
-/* Fix narrow inputs on iOS zoom */
-@media (max-width: 768px) {
-  input, select, textarea {
-    font-size: 16px !important;
+@media (max-width: 480px) {
+  body {
+    font-size: 11px;
+  }
+
+  #menubar, #toolbar {
+    padding: 4px 6px;
+  }
+
+  .menu-item, .btn {
+    padding: 5px 8px;
+    font-size: 10px;
+    min-height: 30px;
+  }
+
+  #tab-bar {
+    padding: 3px;
+  }
+
+  .tab {
+    padding: 0 6px;
+    font-size: 9px;
+  }
+
+  #editor-wrapper, #editor-wrapper-split {
+    min-height: 250px;
+  }
+
+  .phone-frame.portrait {
+    width: 95vw !important;
+    min-height: 450px !important;
   }
 }
 </style>
@@ -894,46 +737,6 @@ body{font-family:var(--font-ui);background:var(--bg-base);color:var(--text-prima
   <span id="error-text">Error</span>
   <button onclick="hideError()">×</button>
 </div>
-
-<!-- MOBILE TOP HEADER -->
-<header id="mobile-header">
-  <div class="mh-left">
-    <a class="mh-btn" href="/" aria-label="Back to BrainBox">←</a>
-    <div class="mh-project" onclick="showOpenFolder()" role="button" aria-label="Switch project">
-      <span class="mh-project-name" id="mobile-project-name">MyFirstApp</span>
-      <span class="mh-project-sub" id="mobile-sync-text">● Synced</span>
-    </div>
-  </div>
-  <div class="mh-right">
-    <button type="button" class="mh-btn mh-btn-save" onclick="saveCurrentFile()" aria-label="Save">Save</button>
-    <button type="button" class="mh-btn mh-btn-build" onclick="mobileBuildAPK()" aria-label="Build APK">Build</button>
-    <button type="button" class="mh-btn" onclick="toggleMobileMore(event)" aria-label="More actions">⋮</button>
-  </div>
-</header>
-
-<!-- MOBILE MORE ACTIONS MENU -->
-<div id="mobile-more-menu" role="menu">
-  <button type="button" class="mm-item" onclick="closeMobileMore();showNewProject()">📱 New Project</button>
-  <button type="button" class="mm-item" onclick="closeMobileMore();showOpenFolder()">📂 Open Project</button>
-  <button type="button" class="mm-item" onclick="closeMobileMore();syncProject()">🔄 Sync Gradle</button>
-  <button type="button" class="mm-item" onclick="closeMobileMore();runOnDevice()">▶ Run on Device</button>
-  <button type="button" class="mm-item" onclick="closeMobileMore();mobileBuildAPK()">🔨 Build APK</button>
-  <div class="mm-sep"></div>
-  <div class="mm-device-row">
-    <label for="mobile-device-select">Target Device</label>
-    <div style="display:flex;gap:6px">
-      <select id="mobile-device-select" class="device-select" style="flex:1;min-width:0;min-height:36px" onchange="syncMobileDeviceSelect(this.value)"></select>
-      <button type="button" class="device-btn" style="min-width:36px" onclick="refreshDevices()">↺</button>
-    </div>
-  </div>
-  <div class="mm-sep"></div>
-  <button type="button" class="mm-item" onclick="closeMobileMore();toggleTheme()">🎨 Toggle Theme</button>
-  <button type="button" class="mm-item" onclick="closeMobileMore();showSettings()">⚙️ Settings</button>
-  <button type="button" class="mm-item" onclick="closeMobileMore();mobileOpenSheet('problems')">⚠️ Problems</button>
-</div>
-
-<!-- SLIDE-OUT DRAWER BACKDROP -->
-<div id="side-panel-overlay" onclick="closeMobileDrawer()"></div>
 
 <!-- TOP TOOLBAR -->
 <div id="toolbar">
@@ -1309,30 +1112,6 @@ body{font-family:var(--font-ui);background:var(--bg-base);color:var(--text-prima
 
 <!-- CONTEXT MENU -->
 <div id="ctx-menu" class="tree-ctx-menu" style="display:none"></div>
-
-<!-- MOBILE BOTTOM NAVIGATION -->
-<nav id="mobile-bottom-nav" aria-label="Android Box mobile navigation">
-  <button type="button" class="mbn-btn" id="mbn-files" onclick="mobileNav('files')">
-    <span class="mbn-icon">📁</span>
-    <span>Files</span>
-  </button>
-  <button type="button" class="mbn-btn active" id="mbn-editor" onclick="mobileNav('editor')">
-    <span class="mbn-icon">📝</span>
-    <span>Editor</span>
-  </button>
-  <button type="button" class="mbn-btn" id="mbn-build" onclick="mobileNav('build')">
-    <span class="mbn-icon">🔨</span>
-    <span>Build</span>
-  </button>
-  <button type="button" class="mbn-btn" id="mbn-logcat" onclick="mobileNav('logcat')">
-    <span class="mbn-icon">📋</span>
-    <span>Logcat</span>
-  </button>
-  <button type="button" class="mbn-btn" id="mbn-terminal" onclick="mobileNav('terminal')">
-    <span class="mbn-icon">>_</span>
-    <span>Terminal</span>
-  </button>
-</nav>
 
 <script>
 // ═══════════════════════════
@@ -4046,133 +3825,6 @@ document.addEventListener('keydown',e=>{
 });
 
 function delay(ms){return new Promise(r=>setTimeout(r,ms));}
-
-// ═══════════════════════════
-//  MOBILE WORKSPACE CONTROLLER
-// ═══════════════════════════
-function isMobileView(){return window.innerWidth<=768;}
-
-function setMobileActiveNav(id){
-  document.querySelectorAll('.mbn-btn').forEach(b=>b.classList.remove('active'));
-  const el=document.getElementById('mbn-'+id);
-  if(el)el.classList.add('active');
-}
-
-function openMobileDrawer(){
-  const sp=document.getElementById('side-panel');
-  const ov=document.getElementById('side-panel-overlay');
-  if(sp){sp.classList.add('open');sp.classList.remove('collapsed');}
-  if(ov)ov.classList.add('open');
-  setMobileActiveNav('files');
-}
-
-function closeMobileDrawer(){
-  const sp=document.getElementById('side-panel');
-  const ov=document.getElementById('side-panel-overlay');
-  if(sp)sp.classList.remove('open');
-  if(ov)ov.classList.remove('open');
-}
-
-function mobileOpenSheet(tab){
-  closeMobileDrawer();
-  const cp=document.getElementById('console-panel');
-  if(cp){
-    cp.classList.add('mobile-open');
-    cp.classList.remove('collapsed');
-  }
-  if(typeof switchConsoleTab==='function')switchConsoleTab(tab);
-  setMobileActiveNav(tab==='problems'?'build':tab);
-}
-
-function mobileCloseSheet(){
-  const cp=document.getElementById('console-panel');
-  if(cp){
-    cp.classList.remove('mobile-open');
-    cp.classList.remove('mobile-expanded');
-  }
-}
-
-function mobileNav(target){
-  closeMobileMore();
-  if(target==='files'){
-    const sp=document.getElementById('side-panel');
-    if(sp&&sp.classList.contains('open')){
-      closeMobileDrawer();
-      setMobileActiveNav('editor');
-    } else {
-      openMobileDrawer();
-    }
-    return;
-  }
-  if(target==='editor'){
-    closeMobileDrawer();
-    mobileCloseSheet();
-    setMobileActiveNav('editor');
-    if(monacoEditor)setTimeout(()=>monacoEditor.layout(),60);
-    return;
-  }
-  const cp=document.getElementById('console-panel');
-  if(cp&&cp.classList.contains('mobile-open')&&currentConsoleTab===target){
-    cp.classList.toggle('mobile-expanded');
-    return;
-  }
-  mobileOpenSheet(target);
-}
-
-function mobileBuildAPK(){
-  mobileOpenSheet('build');
-  if(typeof buildAPK==='function')buildAPK();
-}
-
-function toggleMobileMore(event){
-  event.stopPropagation();
-  const menu=document.getElementById('mobile-more-menu');
-  if(!menu)return;
-  const opening=!menu.classList.contains('open');
-  menu.classList.toggle('open',opening);
-  if(opening){
-    const desktopSelect=document.getElementById('device-select');
-    const mobileSelect=document.getElementById('mobile-device-select');
-    if(desktopSelect&&mobileSelect){
-      mobileSelect.innerHTML=desktopSelect.innerHTML;
-      mobileSelect.value=desktopSelect.value;
-    }
-  }
-}
-
-function closeMobileMore(){
-  const menu=document.getElementById('mobile-more-menu');
-  if(menu)menu.classList.remove('open');
-}
-
-function syncMobileDeviceSelect(val){
-  const desktopSelect=document.getElementById('device-select');
-  if(desktopSelect)desktopSelect.value=val;
-}
-
-document.addEventListener('click',e=>{
-  const menu=document.getElementById('mobile-more-menu');
-  if(menu&&menu.classList.contains('open')&&!menu.contains(e.target)){
-    closeMobileMore();
-  }
-  if(isMobileView()&&e.target.closest&&e.target.closest('.tree-item:not(.tree-folder)')){
-    setTimeout(()=>{closeMobileDrawer();mobileCloseSheet();setMobileActiveNav('editor');},80);
-  }
-});
-
-// Keep mobile project name & sync badge synced with desktop DOM
-const mobileSyncObserver=new MutationObserver(()=>{
-  const pn=document.getElementById('project-name-display');
-  const mpn=document.getElementById('mobile-project-name');
-  if(pn&&mpn)mpn.textContent=pn.textContent.replace(/[▾]/g,'').trim()||'MyFirstApp';
-  const st=document.getElementById('sync-text');
-  const mst=document.getElementById('mobile-sync-text');
-  if(st&&mst)mst.textContent='● '+(st.textContent||'Synced');
-});
-const _pnEl=document.getElementById('project-name-display');
-const _stEl=document.getElementById('sync-text');
-if(_pnEl)mobileSyncObserver.observe(_pnEl,{childList:true,characterData:true,subtree:true});
-if(_stEl)mobileSyncObserver.observe(_stEl,{childList:true,characterData:true,subtree:true});
 </script>
 </body>
 </html>

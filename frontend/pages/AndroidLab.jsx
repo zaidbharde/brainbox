@@ -1,43 +1,35 @@
-import { ExternalLink, Smartphone } from 'lucide-react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Header from '../components/Header';
-import Badge from '../components/ui/Badge';
-import { ANDROID_BOX_URL } from '../src/config';
+
+const androidBoxUrl = '/android-box/index.html';
 
 export default function AndroidLab() {
+  useEffect(() => {
+    window.open(androidBoxUrl, '_blank', 'noopener,noreferrer');
+  }, []);
+
   return (
-    <div className="min-h-dvh bg-canvas text-foreground flex flex-col">
+    <div className="min-h-screen bg-[#04070d] text-slate-100">
       <Header />
-      <main
-        id="main-content"
-        className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 bb-hero-glow bb-grid-bg"
-      >
-        <div className="bb-card w-full max-w-xl p-6 sm:p-8 shadow-panel text-left sm:text-center">
-          <div className="mx-0 sm:mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-400">
-            <Smartphone className="h-7 w-7" />
-          </div>
-          <div className="mt-4 flex sm:justify-center">
-            <Badge tone="emerald" dot>
-              Gradle Build Backend
-            </Badge>
-          </div>
-          <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-foreground">
-            Android Box IDE
-          </h1>
-          <p className="mt-2.5 text-sm sm:text-base leading-relaxed text-muted">
-            Full browser Android IDE with mobile-first file drawer, editor, real Gradle sync, Build APK streaming, Logcat, Problems, and Terminal panels.
+      <main className="mx-auto flex min-h-[calc(100vh-73px)] max-w-3xl flex-col items-center justify-center px-6 py-16 text-center">
+        <div className="rounded-2xl border border-border bg-panel/80 p-8 shadow-panel">
+          <h1 className="text-3xl font-semibold text-white">Android Box opens in a new tab</h1>
+          <p className="mt-3 text-slate-300">
+            If the browser blocked the popup, use the button below to open it manually.
           </p>
-          <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+          <div className="mt-6 flex items-center justify-center gap-3">
             <a
-              href={ANDROID_BOX_URL}
-              className="bb-btn-primary inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-6 text-sm font-semibold"
+              href={androidBoxUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center rounded-lg border border-accent/40 bg-[#102136] px-4 py-2 text-sm font-medium text-accent transition hover:border-accent hover:text-white"
             >
-              Launch Android Box
-              <ExternalLink className="h-4 w-4" />
+              Open Android Box
             </a>
             <Link
               to="/"
-              className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-border-strong bg-elevated px-5 text-sm font-semibold text-foreground hover:bg-panel transition"
+              className="inline-flex items-center justify-center rounded-lg border border-border px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
             >
               Back Home
             </Link>

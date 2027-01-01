@@ -1,27 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  Check,
-  Clock,
-  Copy,
-  Database,
-  Eraser,
-  Play,
-  RotateCcw,
-  Search,
-  Table2,
-} from 'lucide-react';
-import ToolTopbar from '../components/ui/ToolTopbar';
-import Button from '../components/ui/Button';
-import Badge from '../components/ui/Badge';
-import Tabs from '../components/ui/Tabs';
-import BottomSheet from '../components/ui/BottomSheet';
-import ResizableSplit from '../components/ui/ResizableSplit';
-import CodeEditorFrame from '../components/ui/CodeEditorFrame';
-import Modal from '../components/ui/Modal';
-import { useToast } from '../components/ui/ToastProvider';
+import { useCallback, useMemo, useState } from 'react';
+import Editor from '@monaco-editor/react';
+import { Database, Eraser, Play, RotateCcw, Table2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { apiUrl } from '../src/config';
-import { copyToClipboard } from '../src/lib/fileActions';
 
 const starterSql = `-- SQL Lab (MySQL-Compatible Mode)
 -- Start with CREATE TABLE, then INSERT and SELECT.
@@ -41,19 +22,6 @@ INSERT INTO students (name, semester) VALUES
 
 SELECT * FROM students;`;
 
-const HISTORY_KEY = 'brainbox-sql-history';
-
-function loadHistory() {
-  try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.slice(0, 20) : [];
-  } catch {
-    return [];
-  }
-}
-
 function splitStatements(sql) {
   return (sql || '')
     .split(';')
@@ -63,23 +31,34 @@ function splitStatements(sql) {
 
 function estimateInsertedRows(sql) {
   const valuesIndex = sql.toLowerCase().indexOf('values');
-  if (valuesIndex === -1) return null;
+  if (valuesIndex === -1) {
+    return null;
+  }
   const valuesPart = sql.slice(valuesIndex + 'values'.length);
-  const tupleCount = (valuesPart.match(/\([^)]*\)/g) || []).length;
+  const tupleCount = (valuesPart.match(/\([^\)]*\)/g) || []).length;
   return tupleCount > 0 ? tupleCount : null;
 }
 
 function describeStatementSuccess(statement, isLast, hasTableResult) {
   const text = statement.trim();
   const lower = text.toLowerCase();
-  if (lower.startsWith('create table')) return 'Table created';
+
+  if (lower.startsWith('create table')) {
+    return 'Table created';
+  }
   if (lower.startsWith('insert')) {
     const rowEstimate = estimateInsertedRows(text);
     return rowEstimate ? `${rowEstimate} rows inserted` : 'Rows inserted';
   }
-  if (lower.startsWith('update')) return 'Rows updated';
-  if (lower.startsWith('delete')) return 'Rows deleted';
-  if (lower.startsWith('drop')) return 'Object dropped';
+  if (lower.startsWith('update')) {
+    return 'Rows updated';
+  }
+  if (lower.startsWith('delete')) {
+    return 'Rows deleted';
+  }
+  if (lower.startsWith('drop')) {
+    return 'Object dropped';
+  }
   if (lower.startsWith('select') || lower.startsWith('with')) {
     return hasTableResult && isLast ? 'Result shown' : 'Query executed';
   }
@@ -88,25 +67,26 @@ function describeStatementSuccess(statement, isLast, hasTableResult) {
 
 function getFriendlyErrorHint(rawError = '') {
   const text = rawError.toLowerCase();
-  if (/syntax error|parse error|near .*syntax/i.test(rawError)) return 'Check commas, brackets, or quotes.';
-  if (/no such table/i.test(text)) return 'Create the table before querying.';
-  if (/columns but .* values were supplied/i.test(text)) return 'Column count does not match values.';
-  if (/no such column/i.test(text)) return 'Check column names in your query.';
+  if (/syntax error|parse error|near .*syntax/i.test(rawError)) {
+    return 'Check commas, brackets, or quotes.';
+  }
+  if (/no such table/i.test(text)) {
+    return 'Create the table before querying.';
+  }
+  if (/has \d+ columns but \d+ values were supplied|table .* has .* columns but .* values were supplied/i.test(text)) {
+    return 'Column count does not match values.';
+  }
+  if (/no such column/i.test(text)) {
+    return 'Check column names in your query.';
+  }
   return 'Review the SQL statement and table/column names, then try again.';
 }
 
 export default function SqlLab() {
-  const { toast } = useToast();
   const [query, setQuery] = useState(starterSql);
   const [busy, setBusy] = useState(false);
   const [executionMs, setExecutionMs] = useState(null);
   const [statementFeedback, setStatementFeedback] = useState([]);
-  const [history, setHistory] = useState(loadHistory);
-  const [activeTab, setActiveTab] = useState('results');
-  const [sheetHeight, setSheetHeight] = useState('half');
-  const [describeModalOpen, setDescribeModalOpen] = useState(false);
-  const [describeTableName, setDescribeTableName] = useState('');
-  const [resetModalOpen, setResetModalOpen] = useState(false);
   const [result, setResult] = useState({
     success: true,
     kind: 'message',
@@ -116,496 +96,299 @@ export default function SqlLab() {
     error: '',
   });
 
-  useEffect(() => {
+  const runQuery = useCallback(async (sql) => {
+    setBusy(true);
+    setExecutionMs(null);
+    const startedAt = performance.now();
     try {
-      window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(0, 20)));
-    } catch {
-      // ignore storage errors
-    }
-  }, [history]);
+      const response = await fetch(apiUrl('/api/sql-lab/query'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: sql }),
+      });
+      const payload = await response.json();
+      const endedAt = performance.now();
+      setExecutionMs(Math.round(endedAt - startedAt));
+      setResult(payload);
 
-  const recordHistory = useCallback((sql, ok, ms) => {
-    const trimmed = sql.trim();
-    if (!trimmed) return;
-    setHistory((prev) =>
-      [
-        {
-          id: `${Date.now()}`,
-          sql: trimmed,
-          ok,
-          ms,
-          timestamp: new Date().toLocaleTimeString(),
-        },
-        ...prev,
-      ].slice(0, 20)
-    );
+      const statements = splitStatements(sql);
+      if (payload.success && statements.length > 1) {
+        const feedback = statements.map((statement, index) => ({
+          id: `${index + 1}-${statement.slice(0, 24)}`,
+          title: `Statement ${index + 1}: Success`,
+          detail: describeStatementSuccess(
+            statement,
+            index === statements.length - 1,
+            payload.kind === 'table'
+          ),
+        }));
+        setStatementFeedback(feedback);
+      } else {
+        setStatementFeedback([]);
+      }
+    } catch (error) {
+      setStatementFeedback([]);
+      setResult({
+        success: false,
+        kind: 'message',
+        columns: [],
+        rows: [],
+        message: '',
+        error: error.message,
+      });
+      const endedAt = performance.now();
+      setExecutionMs(Math.round(endedAt - startedAt));
+    } finally {
+      setBusy(false);
+    }
   }, []);
 
-  const runQuery = useCallback(
-    async (sql) => {
-      setBusy(true);
-      setExecutionMs(null);
-      if (sheetHeight === 'collapsed') setSheetHeight('half');
-      const startedAt = performance.now();
-      try {
-        const response = await fetch(apiUrl('/api/sql-lab/query'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: sql }),
-        });
-        const payload = await response.json();
-        const ms = Math.round(performance.now() - startedAt);
-        setExecutionMs(ms);
-        setResult(payload);
-        recordHistory(sql, Boolean(payload.success), ms);
+  const onRun = useCallback(() => {
+    runQuery(query);
+  }, [query, runQuery]);
 
-        const statements = splitStatements(sql);
-        if (payload.success && statements.length > 1) {
-          setStatementFeedback(
-            statements.map((statement, index) => ({
-              id: `${index + 1}-${statement.slice(0, 24)}`,
-              title: `Statement ${index + 1}`,
-              detail: describeStatementSuccess(statement, index === statements.length - 1, payload.kind === 'table'),
-            }))
-          );
-        } else {
-          setStatementFeedback([]);
-        }
-        setActiveTab(payload.error ? 'errors' : 'results');
-      } catch (error) {
-        const ms = Math.round(performance.now() - startedAt);
-        setExecutionMs(ms);
-        setStatementFeedback([]);
-        setResult({ success: false, kind: 'message', columns: [], rows: [], message: '', error: error.message });
-        recordHistory(sql, false, ms);
-        setActiveTab('errors');
-      } finally {
-        setBusy(false);
-      }
-    },
-    [recordHistory, sheetHeight]
-  );
-
-  const onRun = useCallback(() => runQuery(query), [query, runQuery]);
+  const onClear = useCallback(() => {
+    setQuery('');
+    setExecutionMs(null);
+    setStatementFeedback([]);
+    setResult({
+      success: true,
+      kind: 'message',
+      columns: [],
+      rows: [],
+      message: 'Editor and output cleared.',
+      error: '',
+    });
+  }, []);
 
   const onShowTables = useCallback(async () => {
     setBusy(true);
     setExecutionMs(null);
     setStatementFeedback([]);
-    if (sheetHeight === 'collapsed') setSheetHeight('half');
     const startedAt = performance.now();
     try {
       const response = await fetch(apiUrl('/api/sql-lab/tables'));
-      const payload = await response.json();
-      setResult(payload);
+      setResult(await response.json());
       setExecutionMs(Math.round(performance.now() - startedAt));
-      setActiveTab(payload.error ? 'errors' : 'results');
     } catch (error) {
       setResult({ success: false, kind: 'message', columns: [], rows: [], message: '', error: error.message });
       setExecutionMs(Math.round(performance.now() - startedAt));
-      setActiveTab('errors');
     } finally {
       setBusy(false);
     }
-  }, [sheetHeight]);
+  }, []);
 
-  const onDescribeSubmit = useCallback(async () => {
-    const table = describeTableName.trim();
-    if (!table) return;
-    setDescribeModalOpen(false);
+  const onDescribeTable = useCallback(async () => {
+    const table = window.prompt('Table name to describe:');
+    if (!table) {
+      return;
+    }
+
     setBusy(true);
     setExecutionMs(null);
     setStatementFeedback([]);
-    if (sheetHeight === 'collapsed') setSheetHeight('half');
     const startedAt = performance.now();
     try {
-      const response = await fetch(apiUrl(`/api/sql-lab/describe/${encodeURIComponent(table)}`));
-      const payload = await response.json();
-      setResult(payload);
+      const response = await fetch(apiUrl(`/api/sql-lab/describe/${encodeURIComponent(table.trim())}`));
+      setResult(await response.json());
       setExecutionMs(Math.round(performance.now() - startedAt));
-      setActiveTab(payload.error ? 'errors' : 'results');
     } catch (error) {
       setResult({ success: false, kind: 'message', columns: [], rows: [], message: '', error: error.message });
       setExecutionMs(Math.round(performance.now() - startedAt));
-      setActiveTab('errors');
     } finally {
       setBusy(false);
     }
-  }, [describeTableName, sheetHeight]);
+  }, []);
 
-  const onResetConfirm = useCallback(async () => {
-    setResetModalOpen(false);
+  const onResetDb = useCallback(async () => {
+    const confirmed = window.confirm('Reset database? This will delete all SQL Lab tables and data.');
+    if (!confirmed) {
+      return;
+    }
+
     setBusy(true);
     setExecutionMs(null);
     setStatementFeedback([]);
     const startedAt = performance.now();
     try {
       const response = await fetch(apiUrl('/api/sql-lab/reset'), { method: 'POST' });
-      const payload = await response.json();
-      setResult(payload);
+      setResult(await response.json());
       setExecutionMs(Math.round(performance.now() - startedAt));
-      toast('SQL Lab database reset', 'info');
-      setActiveTab('results');
     } catch (error) {
       setResult({ success: false, kind: 'message', columns: [], rows: [], message: '', error: error.message });
       setExecutionMs(Math.round(performance.now() - startedAt));
-      setActiveTab('errors');
     } finally {
       setBusy(false);
     }
-  }, [toast]);
-
-  const onCopyQuery = useCallback(async () => {
-    if (await copyToClipboard(query)) toast('SQL query copied', 'success');
-  }, [query, toast]);
-
-  const onCopyCsv = useCallback(async () => {
-    if (result.kind !== 'table' || result.columns.length === 0) return;
-    const header = result.columns.join('\t');
-    const body = result.rows
-      .map((row) => result.columns.map((c) => (row[c] === null ? 'NULL' : String(row[c]))).join('\t'))
-      .join('\n');
-    if (await copyToClipboard(`${header}\n${body}`)) toast('Result rows copied', 'success');
-  }, [result, toast]);
-
-  const onClear = useCallback(() => {
-    setQuery('');
-    setExecutionMs(null);
-    setStatementFeedback([]);
-    setResult({ success: true, kind: 'message', columns: [], rows: [], message: 'Editor cleared.', error: '' });
   }, []);
 
-  const tabs = useMemo(
-    () => [
-      { id: 'results', label: 'Results', icon: Table2, count: result.kind === 'table' ? result.rows.length : 0 },
-      { id: 'errors', label: 'Errors', icon: AlertTriangle, count: result.error ? 1 : 0, countTone: 'error' },
-      { id: 'history', label: 'History', icon: Clock, count: history.length },
-    ],
-    [history.length, result.error, result.kind, result.rows.length]
-  );
-
-  const panelBody = (
-    <div className="flex h-full flex-col bg-canvas/80 overflow-hidden">
-      {activeTab === 'results' && (
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
-          {statementFeedback.length > 0 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {statementFeedback.map((item) => (
-                <Badge key={item.id} tone="emerald">
-                  {item.title}: {item.detail}
-                </Badge>
-              ))}
-            </div>
-          ) : null}
-
-          {result.message ? (
-            <p className="rounded-xl border border-border bg-panel px-3 py-2 text-xs sm:text-sm text-foreground">
-              {result.message}
-            </p>
-          ) : null}
-
-          {result.kind === 'table' ? (
-            <div className="space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-subtle">
-                <div className="flex items-center gap-3">
-                  <span>{result.rows.length} rows</span>
-                  <span>{executionMs ?? 0} ms</span>
-                </div>
-                {result.columns.length > 0 ? (
-                  <button
-                    type="button"
-                    onClick={onCopyCsv}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 hover:bg-elevated hover:text-foreground transition"
-                  >
-                    <Copy className="h-3 w-3" />
-                    Copy table
-                  </button>
-                ) : null}
-              </div>
-
-              {result.columns.length === 0 ? (
-                <p className="text-sm text-muted">No rows returned.</p>
-              ) : (
-                <div className="overflow-x-auto rounded-xl border border-border bg-surface">
-                  <table className="min-w-full border-collapse text-xs sm:text-sm">
-                    <thead className="sticky top-0 bg-elevated text-left">
-                      <tr>
-                        {result.columns.map((column) => (
-                          <th
-                            key={column}
-                            className="whitespace-nowrap border-b border-border px-3 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-sky-400"
-                          >
-                            {column}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {result.rows.map((row, idx) => (
-                        <tr
-                          key={`row-${idx}`}
-                          className="odd:bg-transparent even:bg-panel/50 hover:bg-sky-500/5 transition"
-                        >
-                          {result.columns.map((column) => (
-                            <td
-                              key={`${idx}-${column}`}
-                              className="whitespace-nowrap border-b border-border/60 px-3 py-2 font-mono text-xs text-foreground"
-                            >
-                              {row[column] === null ? (
-                                <span className="italic text-subtle">NULL</span>
-                              ) : (
-                                String(row[column])
-                              )}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          ) : null}
-        </div>
-      )}
-
-      {activeTab === 'errors' && (
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4">
-          {result.error ? (
-            <div className="rounded-xl border border-rose-500/35 bg-rose-950/35 p-3.5 space-y-2">
-              <p className="text-sm font-semibold text-rose-200">{getFriendlyErrorHint(result.error)}</p>
-              <pre className="whitespace-pre-wrap break-words font-mono text-xs text-rose-100/90">
-                {result.error}
-              </pre>
-            </div>
-          ) : (
-            <div className="flex h-full min-h-[120px] flex-col items-center justify-center rounded-xl border border-dashed border-border text-center p-6">
-              <Check className="h-5 w-5 text-emerald-400 mb-2" />
-              <p className="text-sm font-medium text-foreground">No SQL errors</p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeTab === 'history' && (
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-foreground">Query History</p>
-            {history.length > 0 ? (
-              <Button variant="ghost" size="xs" onClick={() => setHistory([])}>
-                Clear
-              </Button>
-            ) : null}
-          </div>
-          {history.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted">
-              Executed queries will be saved here.
-            </p>
-          ) : (
-            history.map((entry) => (
-              <div key={entry.id} className="rounded-xl border border-border bg-panel p-3 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Badge tone={entry.ok ? 'emerald' : 'rose'}>{entry.ok ? 'OK' : 'ERR'}</Badge>
-                    <span className="font-mono text-[11px] text-subtle">
-                      {entry.timestamp} · {entry.ms}ms
-                    </span>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => {
-                      setQuery(entry.sql);
-                      toast('Loaded query into editor', 'info');
-                    }}
-                  >
-                    Load
-                  </Button>
-                </div>
-                <pre className="truncate font-mono text-[11px] text-muted">{entry.sql}</pre>
-              </div>
-            ))
-          )}
-        </div>
-      )}
-    </div>
-  );
+  const status = useMemo(() => {
+    if (busy) {
+      return 'Running...';
+    }
+    return result.success ? 'Ready' : 'Error';
+  }, [busy, result.success]);
 
   return (
-    <div className="ide-shell">
-      <ToolTopbar
-        title="SQL Lab"
-        subtitle="SQLite · MySQL-Compatible Mode"
-        icon={Database}
-        iconClassName="text-blue-400"
-        status={busy ? 'Running...' : result.success ? 'SQLite Runtime' : 'Error'}
-        statusTone={busy ? 'cyan' : result.success ? 'emerald' : 'rose'}
-        statusPulse={busy}
-        primaryAction={
-          <Button variant="primary" size="sm" loading={busy} onClick={onRun} className="min-h-[38px] px-3.5">
-            {!busy ? <Play className="h-3.5 w-3.5 fill-current" /> : null}
-            <span>Run</span>
-          </Button>
-        }
-        desktopActions={
-          <>
-            <Button variant="secondary" size="sm" onClick={onShowTables} disabled={busy}>
-              <Table2 className="h-3.5 w-3.5" />
-              Tables
-            </Button>
-            <Button variant="secondary" size="sm" onClick={() => setDescribeModalOpen(true)} disabled={busy}>
-              <Search className="h-3.5 w-3.5" />
-              Describe
-            </Button>
-            <Button variant="secondary" size="sm" onClick={onCopyQuery}>
-              <Copy className="h-3.5 w-3.5" />
-              Copy
-            </Button>
-            <Button variant="secondary" size="sm" onClick={onClear}>
-              <Eraser className="h-3.5 w-3.5" />
+    <div className="min-h-screen w-screen overflow-x-hidden bg-[#0a0d14] text-slate-100">
+      <div className="mx-auto flex h-full max-w-[1600px] flex-col px-3 py-2 sm:px-6 sm:py-4 overflow-hidden">
+        <header className="mb-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3 rounded-xl border border-[#2a3346] bg-[#111827] px-3 py-2 sm:px-4 sm:py-3 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Database className="h-4 w-4 sm:h-5 sm:w-5 text-sky-300" />
+            <h1 className="text-base sm:text-lg font-semibold text-white">SQL Lab (MySQL-Compatible)</h1>
+            <span className="rounded-md border border-[#3b4861] bg-[#1a2435] px-1.5 py-0.5 sm:px-2 sm:py-1 text-xs text-slate-300">
+              {status}
+            </span>
+            <span className="rounded-md border border-[#3b4861] bg-[#1a2435] px-1.5 py-0.5 sm:px-2 sm:py-1 text-xs text-slate-300">
+              SQLite Runtime
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={onRun}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 rounded-md border border-sky-300/50 bg-sky-300/15 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-sky-100 hover:bg-sky-300/25 disabled:opacity-60 flex-1 sm:flex-initial justify-center"
+            >
+              <Play className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              Run Query
+            </button>
+            <button
+              type="button"
+              onClick={onClear}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] flex-1 sm:flex-initial justify-center"
+            >
+              <Eraser className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Clear
-            </Button>
-            <Button variant="danger" size="sm" onClick={() => setResetModalOpen(true)} disabled={busy}>
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset DB
-            </Button>
-          </>
-        }
-        menuItems={[
-          { label: 'Show tables', icon: Table2, onClick: onShowTables },
-          { label: 'Describe table', icon: Search, onClick: () => setDescribeModalOpen(true) },
-          { label: 'Copy query', icon: Copy, onClick: onCopyQuery },
-          { label: 'Clear editor', icon: Eraser, onClick: onClear },
-          { label: 'Reset database', icon: RotateCcw, onClick: () => setResetModalOpen(true), danger: true },
-        ]}
-      />
-
-      {/* Mobile quick SQL actions */}
-      <div className="flex lg:hidden shrink-0 items-center gap-1.5 border-b border-border bg-panel px-2.5 py-1.5 overflow-x-auto no-scrollbar">
-        <button
-          type="button"
-          onClick={onShowTables}
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 text-xs font-medium text-foreground"
-        >
-          <Table2 className="h-3.5 w-3.5 text-blue-400" />
-          Tables
-        </button>
-        <button
-          type="button"
-          onClick={() => setDescribeModalOpen(true)}
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 text-xs font-medium text-muted"
-        >
-          <Search className="h-3.5 w-3.5" />
-          Describe
-        </button>
-        <button
-          type="button"
-          onClick={onCopyQuery}
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 text-xs font-medium text-muted"
-        >
-          <Copy className="h-3.5 w-3.5" />
-          Copy
-        </button>
-        <button
-          type="button"
-          onClick={onClear}
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-border bg-elevated px-2.5 text-xs font-medium text-muted"
-        >
-          <Eraser className="h-3.5 w-3.5" />
-          Clear
-        </button>
-      </div>
-
-      {/* Desktop split */}
-      <main id="main-content" className="hidden lg:flex flex-1 min-h-0 overflow-hidden">
-        <ResizableSplit
-          initialRatio={0.5}
-          left={
-            <div className="flex h-full flex-col">
-              <div className="flex h-10 shrink-0 items-center justify-between border-b border-border bg-panel px-4 text-xs font-mono text-muted">
-                <span>query.sql</span>
-                <span className="text-subtle">MySQL-compatible syntax · SQLite backend</span>
-              </div>
-              <div className="flex-1 min-h-0">
-                <CodeEditorFrame language="sql" value={query} onChange={setQuery} wordWrap="on" />
-              </div>
-            </div>
-          }
-          right={
-            <div className="flex h-full flex-col border-l border-border bg-surface">
-              <div className="flex h-11 shrink-0 items-center border-b border-border bg-panel px-2.5">
-                <Tabs tabs={tabs} active={activeTab} onChange={setActiveTab} size="xs" />
-              </div>
-              <div className="flex-1 min-h-0 overflow-hidden">{panelBody}</div>
-            </div>
-          }
-        />
-      </main>
-
-      {/* Mobile layout */}
-      <div className="flex lg:hidden flex-1 min-h-0 flex-col overflow-hidden">
-        <div className="flex-1 min-h-0">
-          <CodeEditorFrame language="sql" value={query} onChange={setQuery} wordWrap="on" />
-        </div>
-        <BottomSheet
-          tabs={tabs}
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          heightState={sheetHeight}
-          onHeightChange={setSheetHeight}
-        >
-          {panelBody}
-        </BottomSheet>
-      </div>
-
-      <Modal
-        open={describeModalOpen}
-        onClose={() => setDescribeModalOpen(false)}
-        title="Describe Table"
-        description="Inspect the column schema of an existing table."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDescribeModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="primary" onClick={onDescribeSubmit} disabled={!describeTableName.trim()}>
-              Describe
-            </Button>
-          </>
-        }
-      >
-        <input
-          value={describeTableName}
-          onChange={(event) => setDescribeTableName(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') void onDescribeSubmit();
-          }}
-          placeholder="e.g. students"
-          autoFocus
-          className="h-11 w-full rounded-xl border border-border-strong bg-elevated px-3.5 font-mono text-sm text-foreground focus:border-sky-400 focus:outline-none"
-        />
-      </Modal>
-
-      <Modal
-        open={resetModalOpen}
-        onClose={() => setResetModalOpen(false)}
-        title="Reset SQL Lab database?"
-        description="This permanently deletes all tables and data in the SQL Lab SQLite database."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setResetModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button variant="danger" onClick={onResetConfirm}>
+            </button>
+            <button
+              type="button"
+              onClick={onShowTables}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] disabled:opacity-60 flex-1 sm:flex-initial justify-center"
+            >
+              <Table2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              Show Tables
+            </button>
+            <button
+              type="button"
+              onClick={onDescribeTable}
+              disabled={busy}
+              className="rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] disabled:opacity-60 flex-1 sm:flex-initial justify-center"
+            >
+              Describe Table
+            </button>
+            <button
+              type="button"
+              onClick={onResetDb}
+              disabled={busy}
+              className="inline-flex items-center gap-1.5 rounded-md border border-rose-400/50 bg-rose-900/25 px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-rose-100 hover:border-rose-300 disabled:opacity-60 flex-1 sm:flex-initial justify-center"
+            >
+              <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Reset Database
-            </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-muted">
-          You can recreate your tables immediately by re-running the starter script.
-        </p>
-      </Modal>
+            </button>
+            <Link
+              to="/"
+              className="rounded-md border border-[#3b4861] bg-[#1a2435] px-2 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-slate-200 hover:border-[#55617c] flex-1 sm:flex-initial justify-center"
+            >
+              Home
+            </Link>
+          </div>
+        </header>
+
+        <div className="grid min-h-0 flex-1 gap-3 sm:gap-4 lg:grid-cols-[1.1fr_0.9fr] overflow-hidden">
+          <section className="min-h-0 overflow-hidden rounded-xl border border-[#2a3346] bg-[#0f1624]">
+            <div className="border-b border-[#273148] px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300">SQL Editor</div>
+            <div className="h-[calc(100%-41px)] min-h-[240px] sm:min-h-[320px]">
+              <Editor
+                height="100%"
+                defaultLanguage="sql"
+                value={query}
+                onChange={(value) => {
+                  setQuery(value || '');
+                }}
+                theme="vs-dark"
+                options={{
+                  fontSize: 13,
+                  minimap: { enabled: false },
+                  wordWrap: 'on',
+                  automaticLayout: true,
+                  scrollBeyondLastLine: false,
+                }}
+              />
+            </div>
+          </section>
+
+          <section className="min-h-0 overflow-hidden rounded-xl border border-[#2a3346] bg-[#0f1624]">
+            <div className="border-b border-[#273148] px-3 sm:px-4 py-2 text-xs sm:text-sm text-slate-300">Query Output</div>
+            <div className="h-[calc(100%-41px)] overflow-auto p-3 sm:p-4 font-mono text-sm">
+              {statementFeedback.length > 0 ? (
+                <div className="mb-3 rounded-md border border-emerald-500/35 bg-emerald-900/20 p-3">
+                  {statementFeedback.map((item) => (
+                    <p key={item.id} className="text-emerald-200">
+                      <span className="font-semibold">{item.title}</span>
+                      {' '}
+                      ({item.detail})
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+
+              {result.error ? (
+                <div className="mb-3 rounded-md border border-rose-500/40 bg-rose-950/30 p-3">
+                  <p className="text-rose-200">{getFriendlyErrorHint(result.error)}</p>
+                  <pre className="mt-2 whitespace-pre-wrap text-xs text-rose-200/80">
+                    {result.error}
+                  </pre>
+                </div>
+              ) : null}
+
+              {result.message ? (
+                <p className="mb-3 rounded-md border border-[#334057] bg-[#151e2e] px-3 py-2 text-slate-200">
+                  {result.message}
+                </p>
+              ) : null}
+
+              {result.kind === 'table' ? (
+                <div>
+                  <div className="mb-2 flex items-center gap-4 text-xs text-slate-300">
+                    <span>Rows: {result.rows.length}</span>
+                    <span>Execution time: {executionMs ?? 0} ms</span>
+                  </div>
+                  {result.columns.length === 0 ? (
+                    <p className="text-slate-400">No rows returned.</p>
+                  ) : (
+                    <div className="overflow-auto rounded-md border border-[#32415a]">
+                      <table className="min-w-full border-collapse text-xs sm:text-sm">
+                        <thead className="bg-[#192338]">
+                          <tr>
+                            {result.columns.map((column) => (
+                              <th key={column} className="border-b border-[#2e3c55] px-2 sm:px-3 py-1 sm:py-2 text-left uppercase tracking-wide text-slate-300">
+                                {column}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {result.rows.map((row, index) => (
+                            <tr key={`row-${index}`} className="odd:bg-[#111a2a] even:bg-[#0f1624]">
+                              {result.columns.map((column) => (
+                                <td key={`${index}-${column}`} className="border-b border-[#273148] px-2 sm:px-3 py-1 sm:py-2 text-slate-100">
+                                  {row[column] === null ? <span className="text-slate-500">NULL</span> : String(row[column])}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

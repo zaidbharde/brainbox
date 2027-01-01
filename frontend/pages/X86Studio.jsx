@@ -1,7 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Cpu, ExternalLink } from 'lucide-react';
-import { STUDIO_URL } from '../src/config';
+import { ExternalLink } from 'lucide-react';
 
+const studioUrl = import.meta.env.VITE_X86_STUDIO_URL || '/x86-studio/';
+
+/**
+ * Carry `?engine=v2` across from this page to the studio.
+ *
+ * This page does not embed the studio in an iframe -- it hands the whole window
+ * over to it -- so there is no iframe URL to build here, and that turns out to
+ * matter in both directions. The good part: the studio ends up as a top-level
+ * document on its own origin, so the engine it remembers in `localStorage` is
+ * reachable by its own control, and a person who picks v2 once keeps it.
+ *
+ * The bad part is that a redirect drops the query string on the floor, so
+ * arriving here with `?engine=v2` and being sent to the studio used to lose the
+ * engine and land on the default. Only the non-default is forwarded: the legacy
+ * engine is what the studio uses when nothing says otherwise, so a link that
+ * names it needs no parameter, and passing anything unrecognised through would
+ * only hand the studio a value it has to reject.
+ */
 export function withEngine(url, search) {
   const engine = new URLSearchParams(search).get('engine');
   if (engine !== 'v2') {
@@ -11,32 +28,26 @@ export function withEngine(url, search) {
 }
 
 export default function X86Studio() {
-  const [target, setTarget] = useState(STUDIO_URL);
+  // Resolved on the client, since it reads the address bar. Starting from the bare
+  // URL means the first render is the plain studio URL on a server or in a test,
+  // and the engine is applied on the first effect.
+  const [target, setTarget] = useState(studioUrl);
 
   useEffect(() => {
-    const next = withEngine(STUDIO_URL, window.location.search);
+    const next = withEngine(studioUrl, window.location.search);
     setTarget(next);
     window.location.replace(next);
   }, []);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 text-foreground bb-hero-glow">
-      <div className="bb-card w-full max-w-sm p-6 text-center space-y-4">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-purple-400/30 bg-purple-500/15 text-purple-400">
-          <Cpu className="h-6 w-6" />
-        </div>
-        <div>
-          <h1 className="font-display text-lg font-bold text-foreground">Opening x86 Studio...</h1>
-          <p className="mt-1 text-xs text-muted">If you are not redirected automatically, tap below.</p>
-        </div>
-        <a
-          href={target}
-          className="bb-btn-primary inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
-        >
-          Open x86 Studio
-          <ExternalLink className="h-4 w-4" />
-        </a>
-      </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#04070d] text-slate-100">
+      <a
+        href={target}
+        className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-3 text-sm font-semibold text-[#031120] hover:bg-[#78d2ff]"
+      >
+        Open x86 Studio
+        <ExternalLink className="h-4 w-4" />
+      </a>
     </div>
   );
 }

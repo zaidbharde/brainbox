@@ -1,37 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: dark;
-  --bb-bg: #050811;
-  --bb-surface: #0a101d;
-  --bb-panel: #0e1628;
-  --bb-elevated: #141f36;
-  --bb-border: rgba(148, 163, 184, 0.14);
-  --bb-border-strong: rgba(148, 163, 184, 0.26);
-  --bb-text: #f1f5f9;
-  --bb-muted: #94a3b8;
-  --bb-subtle: #64748b;
-  --bb-glass: rgba(10, 16, 29, 0.82);
-  --bb-grid-line: rgba(148, 163, 184, 0.045);
-  --bb-code-bg: #070c17;
-}
-
-html.light {
-  color-scheme: light;
-  --bb-bg: #f4f7fb;
-  --bb-surface: #ffffff;
-  --bb-panel: #f8fafc;
-  --bb-elevated: #eef2f7;
-  --bb-border: rgba(15, 23, 42, 0.11);
-  --bb-border-strong: rgba(15, 23, 42, 0.2);
-  --bb-text: #0f172a;
-  --bb-muted: #475569;
-  --bb-subtle: #64748b;
-  --bb-glass: rgba(255, 255, 255, 0.86);
-  --bb-grid-line: rgba(15, 23, 42, 0.05);
-  --bb-code-bg: #0b1120;
 }
 
 * {
@@ -42,195 +16,318 @@ html,
 body,
 #root {
   margin: 0;
-  min-height: 100%;
+  height: 100%;
   width: 100%;
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: 'Inter', 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  background-color: var(--bb-bg);
-  color: var(--bb-text);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  transition: background-color 200ms ease, color 200ms ease;
+  font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
+  background-color: #070b12;
+  color: #f3f6ff;
+  background-image:
+    radial-gradient(900px 450px at 15% -10%, rgba(78, 216, 201, 0.18), transparent 60%),
+    radial-gradient(1000px 500px at 90% 110%, rgba(244, 182, 95, 0.16), transparent 62%),
+    linear-gradient(180deg, #070b12 0%, #09101a 32%, #0a1220 100%);
 }
 
 code,
 pre,
+textarea,
 .font-mono {
-  font-family: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
 }
 
-/* Custom subtle scrollbars */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+@keyframes brainbox-cta-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+/* ===== MOBILE RESPONSIVE IMPROVEMENTS ===== */
+
+/* Tablet adjustments (max-width: 768px) */
+@media (max-width: 768px) {
+  /* Prevent horizontal overflow */
+  html, body {
+    overflow-x: hidden;
+  }
+
+  /* Header adjust */
+  header {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Better content containers */
+  .max-w-7xl {
+    max-width: 100% !important;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  .max-w-\[1750px\],
+  .max-w-\[1700px\],
+  .max-w-\[1600px\] {
+    max-width: 100% !important;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Editor minimum height */
+  .monaco-editor {
+    min-height: 200px;
+  }
+
+  /* Stack grid layouts to single column on mobile */
+  .grid.lg\:grid-cols-\[1\.05fr_0\.95fr\],
+  .grid.lg\:grid-cols-\[1\.15fr_0\.85fr\],
+  .grid.lg\:grid-cols-\[1\.1fr_0\.9fr\] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Make section cards stack better */
+  section {
+    overflow: visible !important;
+  }
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
+/* Phone adjustments (max-width: 640px) */
+@media (max-width: 640px) {
+  /* Prevent overflow */
+  html, body, #root {
+    overflow-x: hidden;
+    width: 100%;
+  }
+
+  /* Compact buttons on mobile */
+  button, a.brainbox-cta-button {
+    font-size: 0.85rem;
+    padding: 0.55rem 0.9rem;
+  }
+
+  /* Let flex items wrap naturally instead of horizontal scroll */
+  .flex.flex-wrap {
+    flex-wrap: wrap !important;
+    gap: 0.5rem;
+  }
+
+  /* Smaller header titles */
+  h1 {
+    font-size: 1.35rem !important;
+  }
+
+  /* Reduce padding */
+  .px-6 {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .px-4 {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  /* Compact cards */
+  .rounded-xl {
+    border-radius: 0.5rem;
+  }
+
+  .rounded-2xl {
+    border-radius: 0.75rem;
+  }
+
+  .p-6 {
+    padding: 0.75rem !important;
+  }
+
+  .p-8 {
+    padding: 1rem !important;
+  }
+
+  /* Text sizes */
+  .text-xl {
+    font-size: 0.95rem !important;
+  }
+
+  .text-4xl {
+    font-size: 1.5rem !important;
+  }
+
+  .text-7xl {
+    font-size: 2rem !important;
+  }
+
+  .text-3xl {
+    font-size: 1.2rem !important;
+  }
+
+  /* Grid single column on phones */
+  .grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Hero section */
+  .max-w-4xl {
+    max-width: 100% !important;
+  }
+
+  /* Better touch targets */
+  a, button {
+    min-height: 2.25rem;
+  }
+
+  /* Hero paragraph size */
+  .text-slate-300 {
+    font-size: 0.875rem;
+  }
+
+  /* Hide video on mobile to save bandwidth */
+  video {
+    display: none;
+  }
+
+  /* Code editors should scroll horizontally not overflow page */
+  pre, code {
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Input and select on mobile */
+  input, select, textarea {
+    font-size: 16px !important; /* Prevents zoom on iOS */
+  }
 }
 
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
-  border-radius: 999px;
+/* Small phone adjustments (max-width: 400px) */
+@media (max-width: 400px) {
+  h1 {
+    font-size: 1.15rem !important;
+  }
+
+  .text-4xl {
+    font-size: 1.25rem !important;
+  }
+
+  .px-4 {
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+  }
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.45);
-}
 
-/* Dynamic viewport height helper for mobile keyboards */
-.ide-shell {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
+.brainbox-cta-button {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  background-color: var(--bb-bg);
-  color: var(--bb-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(141, 165, 194, 0.34);
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #eff7ff;
+  transform-style: preserve-3d;
+  transform: perspective(900px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+  background-size: 220% 220%;
+  animation: brainbox-cta-gradient 7.5s ease infinite, brainbox-cta-glow 3s ease-in-out infinite;
+  box-shadow:
+    0 14px 28px rgba(5, 10, 20, 0.34),
+    0 3px 0 rgba(3, 9, 20, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }
 
-.min-h-dvh {
-  min-height: 100vh;
-  min-height: 100dvh;
+.brainbox-cta-button::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.02) 46%, rgba(0, 0, 0, 0.12));
+  opacity: 0.9;
+  z-index: -1;
 }
 
-/* Subtle engineering grid background */
-.bb-grid-bg {
-  background-image:
-    linear-gradient(to right, var(--bb-grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--bb-grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
+.brainbox-cta-button::after {
+  content: '';
+  position: absolute;
+  top: -140%;
+  left: -38%;
+  width: 42%;
+  height: 320%;
+  transform: rotate(24deg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+  opacity: 0;
+  transition: opacity 180ms ease, transform 420ms ease;
+  z-index: -1;
 }
 
-/* Ambient gradient mesh for hero & headers */
-.bb-hero-glow {
-  background:
-    radial-gradient(600px 360px at 15% 10%, rgba(56, 189, 248, 0.14), transparent 65%),
-    radial-gradient(560px 360px at 85% 15%, rgba(168, 85, 247, 0.13), transparent 65%),
-    radial-gradient(480px 320px at 50% 90%, rgba(59, 130, 246, 0.08), transparent 65%);
+.brainbox-cta-button:hover {
+  transform: perspective(900px) translateY(-5px) rotateX(11deg) rotateY(-7deg) scale(1.02);
+  filter: brightness(1.1) saturate(1.08);
+  border-color: rgba(174, 223, 255, 0.62);
+  box-shadow:
+    0 22px 38px rgba(5, 10, 20, 0.48),
+    0 4px 0 rgba(3, 9, 20, 0.7),
+    0 0 24px rgba(146, 214, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
-html.light .bb-hero-glow {
-  background:
-    radial-gradient(600px 360px at 15% 10%, rgba(56, 189, 248, 0.16), transparent 65%),
-    radial-gradient(560px 360px at 85% 15%, rgba(168, 85, 247, 0.12), transparent 65%);
+.brainbox-cta-button:hover::after {
+  opacity: 0.95;
+  transform: translateX(190%) rotate(24deg);
 }
 
-/* Safe area padding helpers for notched mobile devices */
-.pb-safe {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+.brainbox-cta-button:active {
+  transform: perspective(900px) translateY(1px) rotateX(4deg) rotateY(-2deg) scale(0.99);
+  box-shadow:
+    0 8px 16px rgba(5, 10, 20, 0.34),
+    0 1px 0 rgba(3, 9, 20, 0.7),
+    inset 0 2px 8px rgba(0, 0, 0, 0.14);
 }
 
-.pt-safe {
-  padding-top: env(safe-area-inset-top);
-}
-
-/* Prevent iOS zoom on form inputs */
-@media (max-width: 767px) {
-  input,
-  textarea {
-    font-size: 16px;
-  }
-  select {
-    font-size: 14px;
-    line-height: 1.25;
-  }
-}
-
-/* Touch-friendly focus ring */
-:focus-visible {
-  outline: 2px solid rgba(56, 189, 248, 0.72);
+.brainbox-cta-button:focus-visible {
+  outline: 2px solid rgba(143, 220, 255, 0.72);
   outline-offset: 2px;
 }
 
-/* Hide scrollbars cleanly for horizontal pill strips */
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.brainbox-cta-start {
+  background-image: linear-gradient(120deg, #1e8f8d, #315ea8, #237a72);
+  color: #eef7ff;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+.brainbox-cta-studio {
+  background-image: linear-gradient(120deg, rgba(42, 76, 150, 0.78), rgba(27, 101, 116, 0.76), rgba(35, 64, 128, 0.8));
 }
 
-/* Surface utility classes */
-.bb-glass {
-  background-color: var(--bb-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+.brainbox-cta-android {
+  background-image: linear-gradient(120deg, rgba(20, 102, 92, 0.82), rgba(27, 121, 63, 0.8), rgba(24, 78, 132, 0.76));
 }
 
-.bb-card {
-  background-color: var(--bb-panel);
-  border: 1px solid var(--bb-border);
-  border-radius: 0.875rem;
-  transition: border-color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, background-color 180ms ease;
+.brainbox-cta-linux {
+  background-image: linear-gradient(120deg, rgba(48, 120, 50, 0.84), rgba(32, 86, 36, 0.82), rgba(22, 58, 24, 0.88));
 }
 
-.bb-card:hover {
-  border-color: var(--bb-border-strong);
+.brainbox-cta-python {
+  background-image: linear-gradient(120deg, rgba(130, 94, 28, 0.84), rgba(168, 110, 34, 0.8), rgba(108, 78, 24, 0.84));
 }
 
-/* Primary gradient button */
-.bb-btn-primary {
-  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 55%, #7c3aed 100%);
-  background-size: 180% 180%;
-  background-position: 0% 50%;
-  color: #ffffff;
-  transition: background-position 260ms ease, transform 150ms ease, box-shadow 200ms ease, opacity 150ms ease;
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.28);
+.brainbox-cta-sql {
+  background-image: linear-gradient(120deg, rgba(34, 98, 164, 0.82), rgba(54, 71, 156, 0.8), rgba(28, 86, 150, 0.84));
 }
 
-.bb-btn-primary:hover:not(:disabled) {
-  background-position: 100% 50%;
-  box-shadow: 0 12px 30px rgba(14, 165, 233, 0.34);
-  transform: translateY(-1px);
-}
-
-.bb-btn-primary:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-/* Skip to content link for accessibility */
-.skip-link {
-  position: absolute;
-  top: -100%;
-  left: 1rem;
-  z-index: 100;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  background: #0ea5e9;
-  color: #031120;
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-
-.skip-link:focus {
-  top: 0.75rem;
-}
-
-/* Respect reduced motion preferences */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.brainbox-cta-octave {
+  background-image: linear-gradient(120deg, rgba(24, 108, 116, 0.8), rgba(38, 88, 158, 0.82), rgba(23, 97, 108, 0.8));
 }

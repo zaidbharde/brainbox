@@ -334,19 +334,6 @@ a,
   background: linear-gradient(180deg, rgba(14, 22, 35, 0.88), rgba(10, 16, 28, 0.9));
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  overflow-x: auto;
-  max-width: 100%;
-  scrollbar-width: none;
-}
-
-.tabs-shell::-webkit-scrollbar {
-  display: none;
-}
-
-@media (max-width: 1023px) {
-  .side-panel-modern {
-    border-left: none;
-  }
 }
 
 ::-webkit-scrollbar {
